@@ -8,6 +8,7 @@ Provides:
 
 import os
 import json
+import asyncio
 import httpx
 from typing import AsyncGenerator
 
@@ -218,22 +219,39 @@ async def stream_expert_chat(message: str, action: str = "chat") -> AsyncGenerat
             yield event
 
 
+async def _collect_stream(system_prompt: str, user_message: str) -> str:
+    """Collect full streaming response with a 60s timeout."""
+    full_text = ""
+
+    async def _collect():
+        nonlocal full_text
+        async for event in _stream_llm(system_prompt, user_message):
+            if event["type"] == "text":
+                full_text += event["content"]
+
+    try:
+        await asyncio.wait_for(_collect(), timeout=60.0)
+    except asyncio.TimeoutError:
+        full_text += "\n\n[超时：响应时间过长，请精简查询后重试]"
+    return full_text
+
+
+def _strip_code_fences(text: str) -> str:
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[-1] if "\n" in text else text[3:]
+    if text.endswith("```"):
+        text = text[:-3]
+    return text.strip()
+
+
 async def search_experts(query: str) -> dict:
     """Non-streaming search (for API use)."""
     graph_data = expert_db.serialize_persons_brief()
     user_message = f"专家列表：\n{graph_data}\n\n搜索：{query}"
-    # Collect full response
-    full_text = ""
-    async for event in _stream_llm(SEARCH_SYSTEM, user_message):
-        if event["type"] == "text":
-            full_text += event["content"]
+    full_text = await _collect_stream(SEARCH_SYSTEM, user_message)
     try:
-        text = full_text.strip()
-        if text.startswith("```"):
-            text = text.split("\n", 1)[-1]
-        if text.endswith("```"):
-            text = text.rsplit("```", 1)[0]
-        return json.loads(text.strip())
+        return json.loads(_strip_code_fences(full_text))
     except json.JSONDecodeError:
         return {"results": [], "summary": full_text}
 
@@ -242,17 +260,9 @@ async def match_experts(requirements: str) -> dict:
     """Non-streaming match (for API use)."""
     graph_data = expert_db.serialize_persons_brief()
     user_message = f"专家列表：\n{graph_data}\n\n需求：{requirements}"
-    full_text = ""
-    async for event in _stream_llm(MATCH_SYSTEM, user_message):
-        if event["type"] == "text":
-            full_text += event["content"]
+    full_text = await _collect_stream(MATCH_SYSTEM, user_message)
     try:
-        text = full_text.strip()
-        if text.startswith("```"):
-            text = text.split("\n", 1)[-1]
-        if text.endswith("```"):
-            text = text.rsplit("```", 1)[0]
-        return json.loads(text.strip())
+        return json.loads(_strip_code_fences(full_text))
     except json.JSONDecodeError:
         return {"matches": [], "analysis": full_text}
 
@@ -260,8 +270,5 @@ async def match_experts(requirements: str) -> dict:
 async def analyze_graph() -> dict:
     """Non-streaming analysis (for API use)."""
     graph_data = expert_db.serialize_graph_for_llm()
-    full_text = ""
-    async for event in _stream_llm(ANALYZE_SYSTEM, f"专家库数据：\n{graph_data}\n\n请进行综合分析。"):
-        if event["type"] == "text":
-            full_text += event["content"]
+    full_text = await _collect_stream(ANALYZE_SYSTEM, f"专家库数据：\n{graph_data}\n\n请进行综合分析。")
     return {"analysis": full_text}

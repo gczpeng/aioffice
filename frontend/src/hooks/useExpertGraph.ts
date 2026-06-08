@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import type { ExpertGraph, GraphNode, GraphEdge, GraphStats } from '../types/expert';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || `http://${window.location.hostname}:8000`;
@@ -43,6 +43,7 @@ export function useExpertGraph() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type, label, properties }),
     });
+    if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.detail || 'Request failed'); }
     const node = await res.json();
     await fetchGraph();
     await fetchStats();
@@ -55,17 +56,19 @@ export function useExpertGraph() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ label, properties }),
     });
+    if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.detail || 'Request failed'); }
     const node = await res.json();
     await fetchGraph();
     return node;
   }, [fetchGraph]);
 
   const deleteNode = useCallback(async (id: string) => {
-    await fetch(`${API_BASE}/api/expert/nodes/${id}`, { method: 'DELETE' });
-    if (selectedNodeId === id) setSelectedNodeId(null);
+    const res = await fetch(`${API_BASE}/api/expert/nodes/${id}`, { method: 'DELETE' });
+    if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.detail || 'Request failed'); }
+    setSelectedNodeId(prev => prev === id ? null : prev);
     await fetchGraph();
     await fetchStats();
-  }, [fetchGraph, fetchStats, selectedNodeId]);
+  }, [fetchGraph, fetchStats]);
 
   const createEdge = useCallback(async (source_id: string, target_id: string, type: string, properties?: Record<string, any>) => {
     const res = await fetch(`${API_BASE}/api/expert/edges`, {
@@ -73,6 +76,7 @@ export function useExpertGraph() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ source_id, target_id, type, properties }),
     });
+    if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.detail || 'Request failed'); }
     const edge = await res.json();
     await fetchGraph();
     await fetchStats();
@@ -80,7 +84,8 @@ export function useExpertGraph() {
   }, [fetchGraph, fetchStats]);
 
   const deleteEdge = useCallback(async (id: string) => {
-    await fetch(`${API_BASE}/api/expert/edges/${id}`, { method: 'DELETE' });
+    const res = await fetch(`${API_BASE}/api/expert/edges/${id}`, { method: 'DELETE' });
+    if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.detail || 'Request failed'); }
     await fetchGraph();
     await fetchStats();
   }, [fetchGraph, fetchStats]);
@@ -92,27 +97,39 @@ export function useExpertGraph() {
       method: 'POST',
       body: formData,
     });
+    if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.detail || 'Request failed'); }
     const result = await res.json();
     await fetchGraph();
     await fetchStats();
     return result;
   }, [fetchGraph, fetchStats]);
 
-  // Derived: selected node and its connected edges
-  const selectedNode = selectedNodeId ? graph.nodes.find(n => n.id === selectedNodeId) || null : null;
-  const selectedNodeEdges = selectedNodeId
-    ? graph.edges.filter(e => e.source_id === selectedNodeId || e.target_id === selectedNodeId)
-    : [];
+  // Derived: selected node and its connected edges (memoized)
+  const selectedNode = useMemo(() =>
+    selectedNodeId ? graph.nodes.find(n => n.id === selectedNodeId) || null : null,
+    [selectedNodeId, graph.nodes]);
 
-  // Build neighbor map for highlighting
-  const getNeighborIds = useCallback((nodeId: string): Set<string> => {
-    const neighbors = new Set<string>();
+  const selectedNodeEdges = useMemo(() =>
+    selectedNodeId
+      ? graph.edges.filter(e => e.source_id === selectedNodeId || e.target_id === selectedNodeId)
+      : [],
+    [selectedNodeId, graph.edges]);
+
+  // Pre-computed adjacency map (O(1) lookup instead of iterating all edges on every hover)
+  const adjacencyMap = useMemo(() => {
+    const map = new Map<string, Set<string>>();
     for (const e of graph.edges) {
-      if (e.source_id === nodeId) neighbors.add(e.target_id);
-      if (e.target_id === nodeId) neighbors.add(e.source_id);
+      if (!map.has(e.source_id)) map.set(e.source_id, new Set());
+      if (!map.has(e.target_id)) map.set(e.target_id, new Set());
+      map.get(e.source_id)!.add(e.target_id);
+      map.get(e.target_id)!.add(e.source_id);
     }
-    return neighbors;
+    return map;
   }, [graph.edges]);
+
+  const getNeighborIds = useCallback((nodeId: string): Set<string> => {
+    return adjacencyMap.get(nodeId) || new Set();
+  }, [adjacencyMap]);
 
   return {
     graph, stats, loading,

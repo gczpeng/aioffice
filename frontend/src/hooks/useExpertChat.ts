@@ -6,6 +6,7 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || `http://${window.location.
 export function useExpertChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
+  const isStreamingRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
 
   const addMessage = useCallback((role: ChatMessage['role'], content: string, action?: AIAction) => {
@@ -21,7 +22,7 @@ export function useExpertChat() {
   }, []);
 
   const sendMessage = useCallback(async (content: string, action: AIAction = 'chat') => {
-    if (isStreaming) return;
+    if (isStreamingRef.current) return;
 
     addMessage('user', content, action);
     const assistantMsgId = `msg_${Date.now()}_assistant`;
@@ -34,6 +35,7 @@ export function useExpertChat() {
     }]);
 
     setIsStreaming(true);
+    isStreamingRef.current = true;
     const abortController = new AbortController();
     abortRef.current = abortController;
 
@@ -100,9 +102,10 @@ export function useExpertChat() {
       }
     } finally {
       setIsStreaming(false);
+      isStreamingRef.current = false;
       abortRef.current = null;
     }
-  }, [isStreaming, addMessage]);
+  }, [addMessage]);
 
   const stopStreaming = useCallback(() => {
     abortRef.current?.abort();

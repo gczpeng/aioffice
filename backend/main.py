@@ -10,6 +10,7 @@ from cachetools import TTLCache
 from flask import Flask, request, jsonify, Response, stream_with_context
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
+from app.helpers import make_sse_response
 from app.services.document_parser import parse_docx
 from app.services.llm_service import stream_review_results
 from app.services import expert_db
@@ -95,29 +96,11 @@ def review_document():
     # F5: standard_content is a list — will be JSON-serialized in llm_service
     standard_content = doc_cache.get(standard_file_id) if standard_file_id else None
 
-    def event_stream():
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
+    async def _gen():
+        async for event in stream_review_results(doc_content, prompt, standard_content):
+            yield event
 
-        async def run_stream():
-            async for event in stream_review_results(doc_content, prompt, standard_content):
-                yield event
-
-        gen = run_stream()
-        try:
-            while True:
-                try:
-                    event = loop.run_until_complete(gen.__anext__())
-                    event_type = event.get("type", "raw_text")
-                    event_data = {k: v for k, v in event.items() if k != "type"}
-                    yield f"event: {event_type}\ndata: {json.dumps(event_data, ensure_ascii=False)}\n\n"
-                except StopAsyncIteration:
-                    break
-        finally:
-            loop.run_until_complete(gen.aclose())
-            loop.close()
-
-    return Response(stream_with_context(event_stream()), mimetype="text/event-stream")
+    return make_sse_response(_gen, default_event_type="raw_text")
 
 
 if __name__ == "__main__":

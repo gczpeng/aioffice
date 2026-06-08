@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { X, Upload, Loader2 } from 'lucide-react';
 import type { ExtractedProfile, PersonProperties } from '../../types/expert';
 
@@ -38,9 +38,13 @@ const ExpertEntryModal: React.FC<Props> = ({ onClose, onCreateNode, onCreateEdge
 
   // AI extraction state
   const [extracted, setExtracted] = useState<ExtractedProfile | null>(null);
+  const extractedRef = useRef<ExtractedProfile | null>(null);
   const [aiText, setAiText] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
+
+  // Keep extractedRef in sync with extracted state
+  useEffect(() => { extractedRef.current = extracted; }, [extracted]);
 
   // Import state
   const [importResult, setImportResult] = useState<any>(null);
@@ -94,6 +98,11 @@ const ExpertEntryModal: React.FC<Props> = ({ onClose, onCreateNode, onCreateEdge
         body: formData,
       });
 
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || 'Request failed');
+      }
+
       const reader = res.body!.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
@@ -118,7 +127,7 @@ const ExpertEntryModal: React.FC<Props> = ({ onClose, onCreateNode, onCreateEdge
       }
 
       // Try parse from collected text if no structured data
-      if (!extracted && collected) {
+      if (!extractedRef.current && collected) {
         try {
           let text = collected.trim();
           if (text.startsWith('```')) text = text.split('\n').slice(1).join('\n') || text;

@@ -274,12 +274,14 @@ def get_graph_stats() -> dict:
 def search_nodes(query: str, node_type: str = None, limit: int = 20) -> list[dict]:
     conn = _get_conn()
     try:
+        escaped = query.replace('"', '""')
+        fts_query = f'"{escaped}"'
         sql = """
             SELECT n.* FROM nodes n
             JOIN nodes_fts f ON n.rowid = f.rowid
             WHERE nodes_fts MATCH ?
         """
-        params: list = [query]
+        params: list = [fts_query]
         if node_type:
             sql += " AND n.type=?"
             params.append(node_type)
@@ -310,23 +312,42 @@ def serialize_graph_for_llm(focus_type: str = None) -> str:
         lines.append(f"总教育: {stats['nodes_by_type'].get('education', 0)}")
         lines.append("")
 
-        # Person nodes with their connections
-        persons = conn.execute("SELECT * FROM nodes WHERE type='person' ORDER BY label").fetchall()
-        for p in persons:
-            props = json.loads(p["properties"])
-            lines.append(f"--- 人物: {p['label']} ---")
+        # Person nodes with their connections — single JOIN query
+        triples = conn.execute(
+            "SELECT p.id as person_id, p.label as person_label, p.properties as person_props, "
+            "  e.type as edge_type, n.label as target_label, n.type as target_type "
+            "FROM nodes p "
+            "LEFT JOIN edges e ON (e.source_id = p.id OR e.target_id = p.id) "
+            "LEFT JOIN nodes n ON (CASE WHEN e.source_id = p.id THEN e.target_id ELSE e.source_id END) = n.id "
+            "WHERE p.type = 'person' "
+            "ORDER BY p.label"
+        ).fetchall()
+
+        # Group edges by person_id
+        from collections import OrderedDict
+        person_map = OrderedDict()
+        for row in triples:
+            pid = row["person_id"]
+            if pid not in person_map:
+                person_map[pid] = {
+                    "label": row["person_label"],
+                    "properties": row["person_props"],
+                    "edges": [],
+                }
+            if row["edge_type"] is not None and row["target_type"] != "person":
+                person_map[pid]["edges"].append({
+                    "type": row["edge_type"],
+                    "target_label": row["target_label"],
+                })
+
+        for pid, info in person_map.items():
+            props = json.loads(info["properties"])
+            lines.append(f"--- 人物: {info['label']} ---")
             for key, val in props.items():
                 if val:
                     lines.append(f"  {key}: {val}")
-
-            # Connected nodes
-            edges = conn.execute(
-                "SELECT e.type, e.source_id, e.target_id, n.label as target_label, n.type as target_type FROM edges e JOIN nodes n ON (CASE WHEN e.source_id=? THEN e.target_id ELSE e.source_id END) = n.id WHERE e.source_id=? OR e.target_id=?",
-                (p["id"], p["id"], p["id"]),
-            ).fetchall()
-            for e in edges:
-                if e["target_type"] != "person":
-                    lines.append(f"  [{e['type']}] {e['target_label']}")
+            for e in info["edges"]:
+                lines.append(f"  [{e['type']}] {e['target_label']}")
             lines.append("")
 
         return "\n".join(lines)
@@ -338,32 +359,53 @@ def serialize_persons_brief() -> str:
     """Compact person listing for search/match operations."""
     conn = _get_conn()
     try:
-        persons = conn.execute("SELECT * FROM nodes WHERE type='person' ORDER BY label").fetchall()
+        # Single JOIN query instead of N+1
+        triples = conn.execute(
+            "SELECT p.id as person_id, p.label as person_label, p.properties as person_props, "
+            "  e.type as edge_type, n.label as target_label "
+            "FROM nodes p "
+            "LEFT JOIN edges e ON (e.source_id = p.id OR e.target_id = p.id) "
+            "LEFT JOIN nodes n ON (CASE WHEN e.source_id = p.id THEN e.target_id ELSE e.source_id END) = n.id "
+            "WHERE p.type = 'person' "
+            "ORDER BY p.label"
+        ).fetchall()
+
+        from collections import OrderedDict
+        person_map = OrderedDict()
+        for row in triples:
+            pid = row["person_id"]
+            if pid not in person_map:
+                person_map[pid] = {
+                    "label": row["person_label"],
+                    "properties": row["person_props"],
+                    "edges": [],
+                }
+            if row["edge_type"] is not None and row["target_label"] is not None:
+                person_map[pid]["edges"].append({
+                    "type": row["edge_type"],
+                    "target_label": row["target_label"],
+                })
+
         lines = []
-        for p in persons:
-            props = json.loads(p["properties"])
-            edges = conn.execute(
-                "SELECT e.type, n.label as target_label FROM edges e JOIN nodes n ON (CASE WHEN e.source_id=? THEN e.target_id ELSE e.source_id END) = n.id WHERE (e.source_id=? OR e.target_id=?) AND n.type != 'person'",
-                (p["id"], p["id"], p["id"]),
-            ).fetchall()
+        for pid, info in person_map.items():
+            props = json.loads(info["properties"])
+            skills = [e["target_label"] for e in info["edges"] if e["type"] == "HAS_SKILL"]
+            orgs = [e["target_label"] for e in info["edges"] if e["type"] == "BELONGS_TO"]
 
-            skills = [e["target_label"] for e in edges if e["type"] == "HAS_SKILL"]
-            orgs = [e["target_label"] for e in edges if e["type"] == "BELONGS_TO"]
-
-            info = f"[{p['id']}] {p['label']}"
+            person_info = f"[{pid}] {info['label']}"
             if props.get("title"):
-                info += f" | 职务: {props['title']}"
+                person_info += f" | 职务: {props['title']}"
             if props.get("techDomain"):
-                info += f" | 领域: {props['techDomain']}"
+                person_info += f" | 领域: {props['techDomain']}"
             if orgs:
-                info += f" | 单位: {', '.join(orgs)}"
+                person_info += f" | 单位: {', '.join(orgs)}"
             if skills:
-                info += f" | 技能: {', '.join(skills[:10])}"
+                person_info += f" | 技能: {', '.join(skills[:10])}"
             if props.get("researchFocus"):
-                info += f" | 研究方向: {props['researchFocus']}"
+                person_info += f" | 研究方向: {props['researchFocus']}"
             if props.get("achievements"):
-                info += f" | 成果: {props['achievements'][:100]}"
-            lines.append(info)
+                person_info += f" | 成果: {props['achievements'][:100]}"
+            lines.append(person_info)
 
         return "\n".join(lines)
     finally:

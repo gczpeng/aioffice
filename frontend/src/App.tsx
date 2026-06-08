@@ -14,14 +14,14 @@ function App() {
   const { sessions, activeSession, createSession, switchSession, updateSession, deleteSession } = useSessions();
   const [appMode, setAppMode] = useState<AppMode>('docs');
 
-  if (!activeSession) return null;
-
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadingType, setUploadingType] = useState<'main' | 'standard' | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const standardInputRef = useRef<HTMLInputElement>(null);
+
+  if (!activeSession) return null;
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || `http://${window.location.hostname}:8000`;
 
@@ -119,9 +119,14 @@ function App() {
         mode={appMode}
       />
       <div className="app-main">
-        {appMode === 'expert' ? (
+        {/* Expert mode — always mounted, hidden via CSS to preserve state */}
+        <div style={{ display: appMode === 'expert' ? 'flex' : 'none', height: '100%', flexDirection: 'column' }}>
           <ExpertDBWorkspace onBack={handleExpertBack} />
-        ) : showReview ? (
+        </div>
+
+        {/* Docs mode */}
+        <div style={{ display: appMode === 'expert' ? 'none' : 'block', height: '100%' }}>
+        {showReview ? (
           <div className="rw-page">
             <div className="rw-topbar">
               <div className="rw-topbar__left">
@@ -248,6 +253,7 @@ function App() {
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

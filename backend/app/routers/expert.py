@@ -11,6 +11,7 @@ import asyncio
 from flask import Blueprint, request, jsonify, Response, stream_with_context
 from werkzeug.utils import secure_filename
 
+from app.helpers import make_sse_response
 from app.services import expert_db
 from app.services.expert_llm import (
     stream_extract_profile,
@@ -40,8 +41,15 @@ def get_stats():
 @expert_bp.route("/nodes", methods=["GET"])
 def list_nodes():
     node_type = request.args.get("type")
-    limit = int(request.args.get("limit", 200))
-    offset = int(request.args.get("offset", 0))
+    try:
+        limit = int(request.args.get("limit", 200))
+    except (ValueError, TypeError):
+        return jsonify({"detail": "limit must be an integer"}), 400
+    try:
+        offset = int(request.args.get("offset", 0))
+    except (ValueError, TypeError):
+        return jsonify({"detail": "offset must be an integer"}), 400
+    limit = min(limit, 500)
     return jsonify(expert_db.list_nodes(node_type, limit, offset))
 
 
@@ -126,29 +134,11 @@ def ai_extract():
 
     file_content = file.read().decode("utf-8", errors="replace")
 
-    def event_stream():
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
+    async def _gen():
+        async for event in stream_extract_profile(file_content):
+            yield event
 
-        async def run():
-            async for event in stream_extract_profile(file_content):
-                yield event
-
-        gen = run()
-        try:
-            while True:
-                try:
-                    event = loop.run_until_complete(gen.__anext__())
-                    event_type = event.get("type", "text")
-                    event_data = {k: v for k, v in event.items() if k != "type"}
-                    yield f"event: {event_type}\ndata: {json.dumps(event_data, ensure_ascii=False)}\n\n"
-                except StopAsyncIteration:
-                    break
-        finally:
-            loop.run_until_complete(gen.aclose())
-            loop.close()
-
-    return Response(stream_with_context(event_stream()), mimetype="text/event-stream")
+    return make_sse_response(_gen)
 
 
 # ── AI: Chat (SSE) ─────────────────────────────────────────────────────
@@ -162,29 +152,11 @@ def ai_chat():
     message = data["message"]
     action = data.get("action", "chat")  # chat | search | match | analyze
 
-    def event_stream():
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
+    async def _gen():
+        async for event in stream_expert_chat(message, action):
+            yield event
 
-        async def run():
-            async for event in stream_expert_chat(message, action):
-                yield event
-
-        gen = run()
-        try:
-            while True:
-                try:
-                    event = loop.run_until_complete(gen.__anext__())
-                    event_type = event.get("type", "text")
-                    event_data = {k: v for k, v in event.items() if k != "type"}
-                    yield f"event: {event_type}\ndata: {json.dumps(event_data, ensure_ascii=False)}\n\n"
-                except StopAsyncIteration:
-                    break
-        finally:
-            loop.run_until_complete(gen.aclose())
-            loop.close()
-
-    return Response(stream_with_context(event_stream()), mimetype="text/event-stream")
+    return make_sse_response(_gen)
 
 
 # ── Import ─────────────────────────────────────────────────────────────
@@ -199,6 +171,10 @@ def import_xlsx():
 
     try:
         import openpyxl
+    except ImportError:
+        return jsonify({"detail": "openpyxl not installed. Run: pip install openpyxl"}), 500
+
+    try:
         wb = openpyxl.load_workbook(file, read_only=True)
         ws = wb.active
 
@@ -207,7 +183,6 @@ def import_xlsx():
             return jsonify({"detail": "Empty spreadsheet"}), 400
 
         headers = [cell.value for cell in list(ws.iter_rows(min_row=1, max_row=1, values_only=True))[0]]
-        wb.close()
 
         imported = 0
         errors = []
@@ -275,8 +250,10 @@ def import_xlsx():
                 errors.append({"row": i + 2, "error": str(e)})
 
         return jsonify({"imported": imported, "errors": errors})
-
-    except ImportError:
-        return jsonify({"detail": "openpyxl not installed. Run: pip install openpyxl"}), 500
     except Exception as e:
         return jsonify({"detail": str(e)}), 500
+    finally:
+        try:
+            wb.close()
+        except NameError:
+            pass
