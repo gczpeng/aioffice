@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>人工智能在公司运营管理中的推进路径与实施</title>
+    <!-- Reveal.js styles -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reset.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/theme/simple.min.css" id="theme">
+    <style>
+        /* Custom Styles to ensure corporate look and readability */
+        .reveal {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+            font-family: inherit;
+            font-weight: 600;
+            color: #2c3e50;
+            text-transform: none;
+        }
+        .reveal h1 { font-size: 2.2em; margin-bottom: 30px; }
+        .reveal h2 { font-size: 1.6em; margin-bottom: 25px; }
+        .reveal h3 { font-size: 1.3em; margin-bottom: 20px; }
+        
+        .reveal p, .reveal li {
+            font-size: 0.95em;
+            color: #34495e;
+            line-height: 1.6;
+            text-align: left;
+        }
+        .reveal .center-text {
+            text-align: center;
+        }
+        .reveal ul {
+            display: inline-block;
+            text-align: left;
+            margin-left: 1em;
+        }
+        .reveal li {
+            margin-bottom: 15px;
+        }
+        .highlight {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .blue-text {
+            color: #2980b9;
+            font-weight: bold;
+        }
+        
+        /* Layout Utilities */
+        .box {
+            background: #f8f9fa;
+            border-left: 6px solid #3498db;
+            padding: 20px 25px;
+            margin: 20px 0;
+            text-align: left;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .flex-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .flex-item {
+            flex: 1;
+            background: #ffffff;
+            padding: 25px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .flex-item h3 {
+            text-align: center;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 15px;
+        }
+        
+        /* Tag Styles */
+        .tag-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .tag {
+            display: inline-block;
+            background: #ecf0f1;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.9em;
+            margin: 5px;
+            color: #2980b9;
+            font-weight: bold;
+        }
+        
+        /* Subtitle / Section title */
+        .section-tag {
+            display: inline-block;
+            background: #2980b9;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 0.7em;
+            font-weight: normal;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Tables */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 0.85em;
+        }
+        .comparison-table th, .comparison-table td {
+            border: 1px solid #bdc3c7;
+            padding: 15px;
+            text-align: left;
+        }
+        .comparison-table th {
+            background-color: #f1f2f6;
+            color: #2c3e50;
+            text-align: center;
+        }
+        .comparison-table td.bad { background-color: #faeaea; }
+        .comparison-table td.good { background-color: #eafaf1; }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- Title Slide -->
+            <section class="center-text">
+                <h1>人工智能在公司运营管理中的推进路径与实施</h1>
+                <h3 style="color: #7f8c8d; font-weight: normal; margin-top: 30px;">从“AI 助手”到“AIOffice 智能审查”的落地实践</h3>
+                <div style="margin-top: 50px;">
+                    <p class="center-text" style="color: #95a5a6;">汇报时长: 10分钟</p>
+                </div>
+            </section>
+
+            <!-- Part 1: Concept Decoding -->
+            <section>
+                <section>
+                    <div class="section-tag">第一部分：概念解密</div>
+                    <h2>重新认识“数字员工”</h2>
+                    <p>通过“顶级餐厅”的类比，快速解密 5 个核心 AI 概念。</p>
+                    <div class="tag-container">
+                        <span class="tag">LLM</span>
+                        <span class="tag">Prompt</span>
+                        <span class="tag">Skill</span>
+                        <span class="tag">MCP</span>
+                        <span class="tag">Agent</span>
+                    </div>
+                </section>
+
+                <section>
+                    <div class="section-tag">概念 1/5</div>
+                    <h2>什么是 LLM（大语言模型）？</h2>
+                    <div class="box">
+                        <h3 class="blue-text">🍔 类比：“超级大脑 / 顶级主厨”</h3>
+                        <ul>
+                            <li><strong>代表：</strong> ChatGPT、Claude、文心一言。</li>
+                            <li><strong>特点：</strong> 它是一个拥有海量知识的“大脑”，能理解语言，具备强大的逻辑推理能力。</li>
+                            <li><strong>局限：</strong> 它本身没有手脚，不能直接操作你的电脑，处于“纸上谈兵”的状态。</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section>
+                    <div class="section-tag">概念 2/5</div>
+                    <h2>什么是 Prompt（提示词）？</h2>
+                    <div class="box">
+                        <h3 class="blue-text">📝 类比：“点菜单 / 任务书”</h3>
+                        <ul>
+                            <li><strong>定义：</strong> 你向大模型下达的具体指令。</li>
+                            <li><strong>逻辑：</strong> 你点菜越清晰（微辣、不要葱、少盐），主厨做出的菜越符合口味。</li>
+                            <li><strong>结论：</strong> <span class="highlight">提示词的质量，直接决定了 AI 输出的质量。</span></li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section>
+                    <div class="section-tag">概念 3/5</div>
+                    <h2>什么是 Skill（技能）？</h2>
+                    <div class="box">
+                        <h3 class="blue-text">🔧 类比：“专用厨具”</h3>
+                        <ul>
+                            <li><strong>背景：</strong> 大模型本身算不了复杂数学、看不懂本地的 Word 文件。</li>
+                            <li><strong>定义：</strong> 给大模型配备的“专用工具”（如计算器、文件读取器、联网搜索）。</li>
+                            <li><strong>作用：</strong> 让主厨不仅会想，还能借助工具真正干活。</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section>
+                    <div class="section-tag">概念 4/5</div>
+                    <h2>什么是 MCP（模型上下文协议）？</h2>
+                    <div class="box">
+                        <h3 class="blue-text">🛡️ 类比：“安全的数据通道”</h3>
+                        <ul>
+                            <li><strong>背景：</strong> AI 要为公司打工，就需要懂公司的内部数据。</li>
+                            <li><strong>定义：</strong> 一条安全的“数据管道”。</li>
+                            <li><strong>作用：</strong> 在不泄露公司机密的前提下，让 AI 安全地读取公司内部的数据库、本地文件和业务系统。</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section>
+                    <div class="section-tag">概念 5/5</div>
+                    <h2>什么是 Agent（智能体）？</h2>
+                    <div class="box" style="border-left-color: #e74c3c;">
+                        <h3 class="highlight">👨‍💼 类比：“独立工作的数字员工”</h3>
+                        <p style="text-align: center; font-size: 1.2em; font-weight: bold; margin: 20px 0;">
+                            Agent = LLM + Prompt + Skills + MCP + 记忆
+                        </p>
+                        <ul>
+                            <li>不再是“你问一句它答一句”的被动机器。</li>
+                            <li>你给它一个<strong>目标（Prompt）</strong>，<strong>大脑（LLM）</strong>自己思考规划，通过<strong>安全通道（MCP）</strong>获取数据，熟练使用<strong>工具（Skill）</strong>。</li>
+                            <li>最终自动交付结果的<strong>“数字员工”</strong>。</li>
+                        </ul>
+                    </div>
+                </section>
+            </section>
+
+            <!-- Part 2: Human-Machine Collaboration -->
+            <section>
+                <section>
+                    <div class="section-tag">第二部分：人机协同</div>
+                    <h2>如何让 AI 成为高效生产力</h2>
+                    <p>工具再好，核心依然在于“会用工具的人”。</p>
+                </section>
+
+                <section>
+                    <h2>第一生产力：明确的任务需求</h2>
+                    <div class="flex-container">
+                        <div class="flex-item">
+                            <h3 style="color: #e74c3c;">痛点</h3>
+                            <p>觉得 AI 不好用，往往是因为指令太模糊。<br><br>比如：“帮我写个报告” → AI 会给出一堆“正确的废话”。</p>
+                        </div>
+                        <div class="flex-item">
+                            <h3 class="blue-text">原则</h3>
+                            <p><strong>Garbage in, Garbage out（垃圾进，垃圾出）。</strong><br><br>AI 是极其高效的执行者，但它不是算命先生，无法猜测你大脑里未表达的想法。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h2>向 AI 提需求的万能公式</h2>
+                    <p>结构化表达：<strong>角色设定 + 背景信息 + 具体任务 + 输出格式</strong></p>
+                    <table class="comparison-table">
+                        <tr>
+                            <th style="width: 50%;">❌ 差的提示词 (模糊)</th>
+                            <th style="width: 50%;">✅ 好的提示词 (结构化)</th>
+                        </tr>
+                        <tr>
+                            <td class="bad">
+                                “检查一下这份采购合同。”<br><br>
+                                <em style="color:#7f8c8d; font-size:0.9em;">(AI不知道你要查什么，只能泛泛而谈)</em>
+                            </td>
+                            <td class="good">
+                                <strong>[角色]</strong> 你是公司资深法务。<br>
+                                <strong>[背景]</strong> 附件是一份IT系统外包采购合同。<br>
+                                <strong>[任务]</strong> 请重点检查“付款条款”和“违约责任”是否存在对我方不利的条款。<br>
+                                <strong>[格式]</strong> 请将风险点以“原条款、风险说明、修改建议”的三列表格形式输出。
+                            </td>
+                        </tr>
+                    </table>
+                </section>
+
+                <section>
+                    <h2>进阶实战：借助 AI 梳理并推进任务</h2>
+                    <p>面对复杂任务，按照“三步走”战略：</p>
+                    <div class="box">
+                        <ol>
+                            <li><strong class="blue-text">当顾问（理清思路）：</strong> <br>“我要策划培训，但毫无头绪。请作为资深HR，向我提问5个核心问题，帮我理清需求。”</li>
+                            <li style="margin-top: 15px;"><strong class="blue-text">做拆解（生成步骤）：</strong> <br>“基于刚才的讨论，请帮我把这个大任务拆解成 5 个可以落地的具体执行步骤。”</li>
+                            <li style="margin-top: 15px;"><strong class="blue-text">自动化推进（Agent 执行）：</strong> <br>将拆解好的子任务，交给具备特定 Skill 的 Agent 去执行（如起草邮件、生成PPT大纲）。</li>
+                        </ol>
+                    </div>
+                </section>
+            </section>
+
+            <!-- Part 3: Magic vs Magic - AI for Code -->
+            <section>
+                <section>
+                    <div class="section-tag">第三部分：魔法打败魔法</div>
+                    <h2>我们如何用 AI 开发 AIOffice？</h2>
+                    <p>从理论到实践：展示借助 AI 编程助手实现工具落地的全过程。</p>
+                </section>
+
+                <section>
+                    <h2>颠覆传统的开发模式</h2>
+                    <div class="flex-container">
+                        <div class="flex-item">
+                            <h3 style="color: #e74c3c;">传统的接力赛</h3>
+                            <p>业务提需求 → 产品写 PRD → UI出图 → 前端画页面 → 后端写逻辑 → 测试查 Bug。</p>
+                            <p><span class="highlight">耗时耗力，沟通成本极高。</span></p>
+                        </div>
+                        <div class="flex-item">
+                            <h3 class="blue-text">全新的协同战</h3>
+                            <p><strong>我（业务理解 + 需求拆解）</strong><br> + <br><strong>AI 编程助手（Claude Code / Cursor）</strong></p>
+                            <p><span class="blue-text">“一个人就是一支军队”。</span></p>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h2>真实的实施路径复盘</h2>
+                    <p>严格践行“提出需求 -> 拆解计划 -> 执行落地”的循环：</p>
+                    <div class="box">
+                        <ul>
+                            <li><strong>1. 需求对话：</strong> 向 AI 描述业务痛点：“我们需要一个内部工具，上传Word格式的采购表，自动检查预算金额和格式错误。”</li>
+                            <li><strong>2. AI 梳理方案：</strong> AI 自动生成架构文档，确立 FastAPI + React 的技术栈。</li>
+                            <li><strong>3. 生成行动计划：</strong> AI 将需求拆解为多个具体的执行步骤（Plan -> Act -> Validate）。</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section>
+                    <h2>AI 编程助手是如何工作的？</h2>
+                    <p>它不是简单的“代码补全”，它是真正的开发 Agent：</p>
+                    <div class="box">
+                        <ul>
+                            <li><strong>理解全局（Context / MCP）：</strong> 它能安全读取整个项目的代码库，知道前后端是如何配合的。</li>
+                            <li><strong>意图识别与生成（LLM + Prompt）：</strong> 输入“在列表加个导出按钮”，它能自动跨文件修改前端 UI 和后端接口。</li>
+                            <li><strong>多步自主执行：</strong> 像 Claude Code，接到大任务后，会在终端自己读文件、写代码、运行测试。遇到报错它会<strong>自主修改</strong>，直到测试通过。</li>
+                        </ul>
+                    </div>
+                </section>
+            </section>
+
+            <!-- Part 4: Demo -->
+            <section>
+                <section>
+                    <div class="section-tag">第四部分：实战落地演示</div>
+                    <h2>AIOffice 文档智能审查成果展示</h2>
+                    <p>将复杂的合规检查交还给机器。</p>
+                </section>
+
+                <section>
+                    <h2>底层原理映射</h2>
+                    <p>AIOffice 是一个标准的垂直领域 Agent：</p>
+                    <div class="flex-container" style="align-items: center;">
+                        <div class="flex-item" style="box-shadow: none; border:none; text-align: right;">
+                            <p><strong>Skill (技能层):</strong></p>
+                            <p><strong>Prompt (提示层):</strong></p>
+                            <p><strong>Agent (执行层):</strong></p>
+                        </div>
+                        <div class="flex-item" style="box-shadow: none; border:none; flex: 2; border-left: 2px solid #ecf0f1; border-radius: 0;">
+                            <p>后端定制的 Word 文档深度解析能力（读懂表格、段落）。</p>
+                            <p>后台系统内置的严谨审核规则（如超预算预警、规范用语）。</p>
+                            <p>前后端流式交互，自动发现问题、标记错误并提出修改建议。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h2>应用场景与价值创造</h2>
+                    <div class="box">
+                        <h3 class="blue-text">以《采购需求申请表》为例</h3>
+                        <p>自动识别：金额超标、供应商资质不符、术语描述不规范等风险点。</p>
+                        <table class="comparison-table" style="margin-top: 20px;">
+                            <tr>
+                                <th>人工审核</th>
+                                <th>AIOffice 审核</th>
+                            </tr>
+                            <tr>
+                                <td class="center-text">约 30 分钟 / 份<br><span style="color:#e74c3c;">易受疲劳影响，存在漏判</span></td>
+                                <td class="center-text"><strong>1 分钟内反馈结果</strong><br><span style="color:#27ae60;">规则全覆盖，实时流式呈现</span></td>
+                            </tr>
+                        </table>
+                        <p style="text-align: center; margin-top: 15px; font-weight: bold;">
+                            价值：从繁琐的检查中解放人力，让运营人员专注于高价值的复核与决策！
+                        </p>
+                    </div>
+                </section>
+            </section>
+
+            <!-- Part 5: Conclusion -->
+            <section class="center-text">
+                <div class="section-tag">总结与展望</div>
+                <h2>未来，成为超级个体的“指挥官”</h2>
+                <div style="margin-top: 40px; text-align: left; display: inline-block;">
+                    <ul>
+                        <li style="margin-bottom: 20px;">AI 时代，<strong class="highlight">清晰的逻辑和明确的需求定义能力</strong>，比编写代码本身更重要。</li>
+                        <li style="margin-bottom: 20px;">未来的运营管理，不再是“人带人”，而是<strong class="blue-text">“人带 Agent”</strong>。</li>
+                        <li style="margin-bottom: 20px;">鼓励全员学习编写 Prompt，梳理岗位标准化需求，拥抱数字员工。</li>
+                    </ul>
+                </div>
+                <h3 style="color: #2980b9; margin-top: 50px;">
+                    以人工智能，赋能运营之“智”，实现管理之“质”
+                </h3>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- Reveal.js scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.js"></script>
+    <script>
+        Reveal.initialize({
+            // Presentation sizing
+            width: 1280,
+            height: 720,
+            margin: 0.1,
+            minScale: 0.2,
+            maxScale: 2.0,
+
+            // Display controls
+            controls: true,
+            progress: true,
+            center: true,
+            hash: true,
+            
+            // Transition style
+            transition: 'slide', // none/fade/slide/convex/concave/zoom
+            
+            // Slide number
+            slideNumber: 'c/t'
+        });
+    </script>
+</body>
+</html>

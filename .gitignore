@@ -1,0 +1,16 @@
+.env
+uploads/
+__pycache__/
+*.pyc
+venv/
+node_modules/
+dist/
+*.log
+.claude/
+backend/data/
+*.db
+*.xlsx
+*.xls
+*.docx
+*.doc
+*.pdf
