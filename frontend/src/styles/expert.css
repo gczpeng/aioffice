@@ -646,3 +646,85 @@
   font-size: 14px;
   gap: 8px;
 }
+
+/* ── Charts ────────────────────────────────────────────────── */
+
+.ed-charts-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.ed-chart-section {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.ed-chart-section h4 {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  color: #475569;
+  font-weight: 600;
+}
+
+/* ── Markdown rendering ────────────────────────────────────── */
+
+.ed-ai-msg--assistant h1, .ed-ai-msg--assistant h2, .ed-ai-msg--assistant h3 {
+  margin: 12px 0 6px 0;
+  font-weight: 600;
+  color: #1e293b;
+}
+.ed-ai-msg--assistant h1 { font-size: 16px; }
+.ed-ai-msg--assistant h2 { font-size: 15px; }
+.ed-ai-msg--assistant h3 { font-size: 14px; }
+
+.ed-ai-msg--assistant ul, .ed-ai-msg--assistant ol {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+
+.ed-ai-msg--assistant li { margin: 2px 0; }
+
+.ed-ai-msg--assistant p { margin: 4px 0; }
+
+.ed-ai-msg--assistant strong { color: #1e293b; }
+
+.md-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 12px;
+}
+.md-table th {
+  background: #f1f5f9;
+  padding: 6px 10px;
+  text-align: left;
+  border: 1px solid #e2e8f0;
+  font-weight: 600;
+}
+.md-table td {
+  padding: 6px 10px;
+  border: 1px solid #e2e8f0;
+}
+
+.md-blockquote {
+  margin: 8px 0;
+  padding: 4px 12px;
+  border-left: 3px solid #2563eb;
+  background: #eff6ff;
+  border-radius: 0 4px 4px 0;
+  color: #475569;
+}
+
+.mermaid-container {
+  margin: 8px 0;
+  text-align: center;
+  overflow-x: auto;
+}
+.mermaid-container svg {
+  max-width: 100%;
+  height: auto;
+}

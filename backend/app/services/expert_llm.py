@@ -9,14 +9,10 @@ Provides:
 import os
 import json
 import asyncio
-import httpx
 from typing import AsyncGenerator
 
 from app.services import expert_db
-
-API_KEY = os.getenv("DEEPSEEK_API_KEY")
-BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
-MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
+from app.services.llm_client import LLMClient
 
 # ── System Prompts ─────────────────────────────────────────────────────
 
@@ -101,63 +97,9 @@ ANALYZE_SYSTEM = (
 )
 
 
-# ── Shared Streaming Helper ────────────────────────────────────────────
+# ── Shared Client ──────────────────────────────────────────────────────
 
-def _get_proxy():
-    """Use HTTP proxy if configured, ignore SOCKS all_proxy to avoid socksio issues."""
-    http_proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("HTTP_PROXY")
-    return http_proxy or None
-
-
-async def _stream_llm(system_prompt: str, user_message: str) -> AsyncGenerator[dict, None]:
-    """Generic streaming LLM call, yields text chunks."""
-    payload = {
-        "model": MODEL,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_message},
-        ],
-        "stream": True,
-    }
-    headers = {
-        "Authorization": f"Bearer {API_KEY}",
-        "Content-Type": "application/json",
-    }
-    client_kwargs: dict = {"timeout": httpx.Timeout(120.0, connect=10.0)}
-    proxy = _get_proxy()
-    if proxy:
-        client_kwargs["proxy"] = proxy
-
-    try:
-        async with httpx.AsyncClient(**client_kwargs) as client:
-            async with client.stream("POST", f"{BASE_URL}/chat/completions", json=payload, headers=headers) as response:
-                if response.status_code != 200:
-                    error_body = await response.aread()
-                    yield {"type": "error", "content": f"API error {response.status_code}: {error_body.decode()}"}
-                    return
-
-                async for line in response.aiter_lines():
-                    if not line or not line.startswith("data: "):
-                        continue
-                    data_str = line[6:]
-                    if data_str == "[DONE]":
-                        break
-                    try:
-                        data = json.loads(data_str)
-                        delta = data.get("choices", [{}])[0].get("delta", {})
-
-                        reasoning = delta.get("reasoning_content", "")
-                        if reasoning:
-                            yield {"type": "thought", "content": reasoning}
-
-                        content = delta.get("content", "")
-                        if content:
-                            yield {"type": "text", "content": content}
-                    except Exception:
-                        continue
-
-    except Exception as e:
-        yield {"type": "error", "content": f"LLM error: {str(e)}"}
+_llm = LLMClient()
 
 
 # ── AI Functions ───────────────────────────────────────────────────────
@@ -166,26 +108,25 @@ async def stream_extract_profile(file_content: str) -> AsyncGenerator[dict, None
     """Extract structured expert profile from document content."""
     user_message = f"请从以下文档内容中提取专家的结构化信息：\n\n{file_content[:8000]}"
     collected = ""
-    async for event in _stream_llm(EXTRACT_SYSTEM, user_message):
-        if event["type"] == "text":
-            collected += event["content"]
-            yield event
-        elif event["type"] == "thought":
-            yield event
-        elif event["type"] == "error":
-            yield event
+    async for event in _llm.stream(
+        [{"role": "system", "content": EXTRACT_SYSTEM}, {"role": "user", "content": user_message}]
+    ):
+        if event.type == "text":
+            collected += event.content
+            yield {"type": "text", "content": event.content}
+        elif event.type == "thought":
+            yield {"type": "thought", "content": event.content}
+        elif event.type == "error":
+            yield {"type": "error", "content": event.content}
             return
 
-    # Try to parse the collected JSON and yield as structured data
     try:
-        # Strip markdown code fences if present
         text = collected.strip()
         if text.startswith("```"):
             text = text.split("\n", 1)[-1]
         if text.endswith("```"):
             text = text.rsplit("```", 1)[0]
         text = text.strip()
-
         data = json.loads(text)
         yield {"type": "extracted", "data": data}
     except json.JSONDecodeError:
@@ -197,43 +138,29 @@ async def stream_expert_chat(message: str, action: str = "chat") -> AsyncGenerat
     if action == "search":
         graph_data = expert_db.serialize_persons_brief()
         user_message = f"以下是目前专家库中的专家列表：\n{graph_data}\n\n用户搜索需求：{message}"
-        async for event in _stream_llm(SEARCH_SYSTEM, user_message):
-            yield event
-
+        system = SEARCH_SYSTEM
     elif action == "match":
         graph_data = expert_db.serialize_persons_brief()
         user_message = f"以下是目前专家库中的专家列表：\n{graph_data}\n\n用户需求描述：{message}"
-        async for event in _stream_llm(MATCH_SYSTEM, user_message):
-            yield event
-
+        system = MATCH_SYSTEM
     elif action == "analyze":
         graph_data = expert_db.serialize_graph_for_llm()
         user_message = f"以下是专家库的详细数据：\n{graph_data}\n\n请对专家库进行综合分析。"
-        async for event in _stream_llm(ANALYZE_SYSTEM, user_message):
-            yield event
-
-    else:  # chat
+        system = ANALYZE_SYSTEM
+    else:
         graph_data = expert_db.serialize_graph_for_llm()
         user_message = f"专家库数据：\n{graph_data}\n\n用户问题：{message}"
-        async for event in _stream_llm(CHAT_SYSTEM, user_message):
-            yield event
+        system = CHAT_SYSTEM
 
-
-async def _collect_stream(system_prompt: str, user_message: str) -> str:
-    """Collect full streaming response with a 60s timeout."""
-    full_text = ""
-
-    async def _collect():
-        nonlocal full_text
-        async for event in _stream_llm(system_prompt, user_message):
-            if event["type"] == "text":
-                full_text += event["content"]
-
-    try:
-        await asyncio.wait_for(_collect(), timeout=60.0)
-    except asyncio.TimeoutError:
-        full_text += "\n\n[超时：响应时间过长，请精简查询后重试]"
-    return full_text
+    async for event in _llm.stream(
+        [{"role": "system", "content": system}, {"role": "user", "content": user_message}]
+    ):
+        if event.type == "text":
+            yield {"type": "text", "content": event.content}
+        elif event.type == "thought":
+            yield {"type": "thought", "content": event.content}
+        elif event.type == "error":
+            yield {"type": "error", "content": event.content}
 
 
 def _strip_code_fences(text: str) -> str:
@@ -249,26 +176,32 @@ async def search_experts(query: str) -> dict:
     """Non-streaming search (for API use)."""
     graph_data = expert_db.serialize_persons_brief()
     user_message = f"专家列表：\n{graph_data}\n\n搜索：{query}"
-    full_text = await _collect_stream(SEARCH_SYSTEM, user_message)
+    resp = await _llm.call(
+        [{"role": "system", "content": SEARCH_SYSTEM}, {"role": "user", "content": user_message}]
+    )
     try:
-        return json.loads(_strip_code_fences(full_text))
+        return json.loads(_strip_code_fences(resp.content))
     except json.JSONDecodeError:
-        return {"results": [], "summary": full_text}
+        return {"results": [], "summary": resp.content}
 
 
 async def match_experts(requirements: str) -> dict:
     """Non-streaming match (for API use)."""
     graph_data = expert_db.serialize_persons_brief()
     user_message = f"专家列表：\n{graph_data}\n\n需求：{requirements}"
-    full_text = await _collect_stream(MATCH_SYSTEM, user_message)
+    resp = await _llm.call(
+        [{"role": "system", "content": MATCH_SYSTEM}, {"role": "user", "content": user_message}]
+    )
     try:
-        return json.loads(_strip_code_fences(full_text))
+        return json.loads(_strip_code_fences(resp.content))
     except json.JSONDecodeError:
-        return {"matches": [], "analysis": full_text}
+        return {"matches": [], "analysis": resp.content}
 
 
 async def analyze_graph() -> dict:
     """Non-streaming analysis (for API use)."""
     graph_data = expert_db.serialize_graph_for_llm()
-    full_text = await _collect_stream(ANALYZE_SYSTEM, f"专家库数据：\n{graph_data}\n\n请进行综合分析。")
-    return {"analysis": full_text}
+    resp = await _llm.call(
+        [{"role": "system", "content": ANALYZE_SYSTEM}, {"role": "user", "content": f"专家库数据：\n{graph_data}\n\n请进行综合分析。"}]
+    )
+    return {"analysis": resp.content}

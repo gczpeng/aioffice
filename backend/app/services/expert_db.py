@@ -412,6 +412,156 @@ def serialize_persons_brief() -> str:
         conn.close()
 
 
+# ── Graph Analytics ─────────────────────────────────────────────────────
+
+def get_neighbors(node_id: str, depth: int = 1) -> dict:
+    """BFS: get subgraph within N hops of a node."""
+    conn = _get_conn()
+    try:
+        visited_nodes = {node_id}
+        visited_edges = set()
+        current_level = {node_id}
+
+        for _ in range(depth):
+            next_level = set()
+            for nid in current_level:
+                edges = conn.execute(
+                    "SELECT * FROM edges WHERE source_id=? OR target_id=?",
+                    (nid, nid),
+                ).fetchall()
+                for e in edges:
+                    eid = e["id"]
+                    if eid not in visited_edges:
+                        visited_edges.add(eid)
+                        other = e["target_id"] if e["source_id"] == nid else e["source_id"]
+                        if other not in visited_nodes:
+                            visited_nodes.add(other)
+                            next_level.add(other)
+            current_level = next_level
+
+        node_list = list(visited_nodes)
+        edge_list = list(visited_edges)
+        nodes = [_row_to_dict(r) for r in conn.execute(
+            f"SELECT * FROM nodes WHERE id IN ({','.join('?' * len(node_list))})", node_list
+        ).fetchall()]
+        edges = [_row_to_dict(r) for r in conn.execute(
+            f"SELECT * FROM edges WHERE id IN ({','.join('?' * len(edge_list))})", edge_list
+        ).fetchall()]
+        return {"nodes": nodes, "edges": edges}
+    finally:
+        conn.close()
+
+
+def find_shortest_path(from_id: str, to_id: str) -> list[str]:
+    """BFS shortest path between two nodes. Returns list of node IDs, or empty if no path."""
+    conn = _get_conn()
+    try:
+        if from_id == to_id:
+            return [from_id]
+
+        queue = [from_id]
+        visited = {from_id}
+        parent = {from_id: None}
+
+        while queue:
+            current = queue.pop(0)
+            edges = conn.execute(
+                "SELECT source_id, target_id FROM edges WHERE source_id=? OR target_id=?",
+                (current, current),
+            ).fetchall()
+            for e in edges:
+                neighbor = e["target_id"] if e["source_id"] == current else e["source_id"]
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    parent[neighbor] = current
+                    if neighbor == to_id:
+                        path = []
+                        node = to_id
+                        while node is not None:
+                            path.append(node)
+                            node = parent[node]
+                        return list(reversed(path))
+                    queue.append(neighbor)
+        return []
+    finally:
+        conn.close()
+
+
+def get_skill_experts(skill_name: str) -> list[dict]:
+    """Reverse lookup: all experts who have a specific skill."""
+    conn = _get_conn()
+    try:
+        skill = conn.execute("SELECT * FROM nodes WHERE type='skill' AND label=?", (skill_name,)).fetchone()
+        if not skill:
+            return []
+        rows = conn.execute(
+            "SELECT n.* FROM nodes n "
+            "JOIN edges e ON e.source_id = n.id "
+            "WHERE e.target_id = ? AND e.type = 'HAS_SKILL' AND n.type = 'person'",
+            (skill["id"],),
+        ).fetchall()
+        return [_row_to_dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def get_graph_centrality() -> list[dict]:
+    """Compute degree centrality for person nodes. Returns sorted by degree descending."""
+    conn = _get_conn()
+    try:
+        rows = conn.execute(
+            "SELECT n.id, n.label, n.properties, COUNT(e.id) as degree "
+            "FROM nodes n "
+            "LEFT JOIN edges e ON (e.source_id = n.id OR e.target_id = n.id) "
+            "WHERE n.type = 'person' "
+            "GROUP BY n.id "
+            "ORDER BY degree DESC",
+        ).fetchall()
+        return [
+            {"id": r["id"], "label": r["label"], "degree": r["degree"],
+             "properties": json.loads(r["properties"])}
+            for r in rows
+        ]
+    finally:
+        conn.close()
+
+
+def get_communities() -> list[list[str]]:
+    """Simple connected component detection. Returns list of node ID groups."""
+    conn = _get_conn()
+    try:
+        all_nodes = [r["id"] for r in conn.execute("SELECT id FROM nodes").fetchall()]
+        edges = conn.execute("SELECT source_id, target_id FROM edges").fetchall()
+
+        adj = {nid: set() for nid in all_nodes}
+        for e in edges:
+            if e["source_id"] in adj:
+                adj[e["source_id"]].add(e["target_id"])
+            if e["target_id"] in adj:
+                adj[e["target_id"]].add(e["source_id"])
+
+        visited = set()
+        communities = []
+        for node in all_nodes:
+            if node in visited:
+                continue
+            community = []
+            queue = [node]
+            visited.add(node)
+            while queue:
+                current = queue.pop(0)
+                community.append(current)
+                for neighbor in adj.get(current, set()):
+                    if neighbor not in visited:
+                        visited.add(neighbor)
+                        queue.append(neighbor)
+            if len(community) > 1:
+                communities.append(community)
+        return communities
+    finally:
+        conn.close()
+
+
 # ── Helpers ────────────────────────────────────────────────────────────
 
 def _row_to_dict(row: sqlite3.Row) -> dict:

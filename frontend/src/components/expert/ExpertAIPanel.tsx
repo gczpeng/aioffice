@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Send, Search, Target, BarChart3, MessageSquare, Square } from 'lucide-react';
 import type { ChatMessage, AIAction } from '../../types/expert';
+import AIMessageContent from './AIMessageContent';
 
 interface Props {
   messages: ChatMessage[];
@@ -81,7 +82,10 @@ const ExpertAIPanel: React.FC<Props> = ({ messages, isStreaming, sendMessage, st
         )}
         {messages.map(msg => (
           <div key={msg.id} className={`ed-ai-msg ed-ai-msg--${msg.role}`}>
-            {msg.content || (msg.role === 'assistant' && isStreaming ? '...' : '')}
+            {msg.role === 'assistant'
+              ? (msg.content ? <AIMessageContent content={msg.content} /> : (isStreaming ? '...' : ''))
+              : (msg.content || '')
+            }
           </div>
         ))}
         <div ref={messagesEndRef} />

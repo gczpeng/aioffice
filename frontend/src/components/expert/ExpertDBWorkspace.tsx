@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { ChevronLeft, Network, List, Plus } from 'lucide-react';
+import { ChevronLeft, Network, List, Plus, BarChart3 } from 'lucide-react';
 import { useExpertGraph } from '../../hooks/useExpertGraph';
 import { useExpertChat } from '../../hooks/useExpertChat';
 import type { ExpertViewMode } from '../../types/expert';
@@ -8,6 +8,7 @@ import ExpertTable from './ExpertTable';
 import ExpertProfileDetail from './ExpertProfileDetail';
 import ExpertAIPanel from './ExpertAIPanel';
 import ExpertEntryModal from './ExpertEntryModal';
+import ExpertCharts from './ExpertCharts';
 import '../../styles/expert.css';
 
 interface Props {
@@ -19,6 +20,8 @@ const ExpertDBWorkspace: React.FC<Props> = ({ onBack }) => {
   const expertChat = useExpertChat();
   const [viewMode, setViewMode] = useState<ExpertViewMode>('graph');
   const [showEntryModal, setShowEntryModal] = useState(false);
+  const [showCharts, setShowCharts] = useState(false);
+  const [highlightedNodeIds, setHighlightedNodeIds] = useState<Set<string>>(new Set());
   const [rightPaneWidth, setRightPaneWidth] = useState(450);
   const [isResizing, setIsResizing] = useState(false);
   const isResizingRef = useRef(false);
@@ -85,7 +88,16 @@ const ExpertDBWorkspace: React.FC<Props> = ({ onBack }) => {
         <div>技能: <span>{expertGraph.stats.nodes_by_type?.skill || 0}</span></div>
         <div>机构: <span>{expertGraph.stats.nodes_by_type?.org || 0}</span></div>
         <div>关系: <span>{expertGraph.stats.total_edges || 0}</span></div>
+        <button
+          className={`ed-topbar__view-btn ${showCharts ? 'ed-topbar__view-btn--active' : ''}`}
+          style={{ marginLeft: 'auto', fontSize: 12, padding: '3px 10px', borderRadius: 4 }}
+          onClick={() => setShowCharts(prev => !prev)}
+        >
+          <BarChart3 size={13} /> 图表
+        </button>
       </div>
+
+      {showCharts && <ExpertCharts stats={expertGraph.stats} />}
 
       <div className="ed-container">
         <div className="ed-main-pane">
@@ -97,6 +109,7 @@ const ExpertDBWorkspace: React.FC<Props> = ({ onBack }) => {
               selectedNodeId={expertGraph.selectedNodeId}
               onSelectNode={expertGraph.setSelectedNodeId}
               getNeighborIds={expertGraph.getNeighborIds}
+              highlightedNodeIds={highlightedNodeIds}
             />
           ) : (
             <ExpertTable

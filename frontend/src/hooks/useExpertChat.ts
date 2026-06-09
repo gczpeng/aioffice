@@ -8,6 +8,7 @@ export function useExpertChat() {
   const [isStreaming, setIsStreaming] = useState(false);
   const isStreamingRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
+  const useAgent = useRef(true);
 
   const addMessage = useCallback((role: ChatMessage['role'], content: string, action?: AIAction) => {
     const msg: ChatMessage = {
@@ -19,6 +20,13 @@ export function useExpertChat() {
     };
     setMessages(prev => [...prev, msg]);
     return msg;
+  }, []);
+
+  const buildHistory = useCallback((currentMessages: ChatMessage[], maxTurns: number = 10): any[] => {
+    const recent = currentMessages.slice(-maxTurns * 2);
+    return recent
+      .filter(m => m.role === 'user' || m.role === 'assistant')
+      .map(m => ({ role: m.role, content: m.content }));
   }, []);
 
   const sendMessage = useCallback(async (content: string, action: AIAction = 'chat') => {
@@ -40,10 +48,22 @@ export function useExpertChat() {
     abortRef.current = abortController;
 
     try {
-      const res = await fetch(`${API_BASE}/api/expert/ai/chat`, {
+      // Use agent endpoint for chat action, legacy endpoint for search/match/analyze
+      const isAgentMode = useAgent.current && action === 'chat';
+      const endpoint = isAgentMode
+        ? `${API_BASE}/api/expert/ai/agent`
+        : `${API_BASE}/api/expert/ai/chat`;
+
+      const body: any = { message: content, action };
+      if (isAgentMode) {
+        body.history = buildHistory(messages);
+        delete body.action;
+      }
+
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: content, action }),
+        body: JSON.stringify(body),
         signal: abortController.signal,
       });
 
@@ -54,7 +74,6 @@ export function useExpertChat() {
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
-      let thoughts = '';
 
       while (true) {
         const { done, value } = await reader.read();
@@ -66,7 +85,6 @@ export function useExpertChat() {
 
         for (const line of lines) {
           if (line.startsWith('event: ')) {
-            // Event type line — we'll process the data line that follows
             continue;
           }
           if (line.startsWith('data: ')) {
@@ -105,7 +123,7 @@ export function useExpertChat() {
       isStreamingRef.current = false;
       abortRef.current = null;
     }
-  }, [addMessage]);
+  }, [addMessage, buildHistory, messages]);
 
   const stopStreaming = useCallback(() => {
     abortRef.current?.abort();

@@ -159,6 +159,79 @@ def ai_chat():
     return make_sse_response(_gen)
 
 
+@expert_bp.route("/ai/agent", methods=["POST"])
+def ai_agent():
+    """Agent-powered chat with tool calling capability."""
+    data = request.get_json()
+    if not data or not data.get("message"):
+        return jsonify({"detail": "Missing message"}), 400
+
+    message = data["message"]
+    history = data.get("history", [])  # optional conversation history
+
+    from app.services.agent_engine import AgentEngine, AGENT_SYSTEM
+
+    messages = [{"role": "system", "content": AGENT_SYSTEM}] + history + [{"role": "user", "content": message}]
+
+    async def _gen():
+        engine = AgentEngine()
+        async for event in engine.run(messages):
+            if event.type == "thought":
+                yield {"type": "thought", "content": event.content}
+            elif event.type == "text":
+                yield {"type": "text", "content": event.content}
+            elif event.type == "tool_call":
+                yield {"type": "tool_call", "content": json.dumps(event.data, ensure_ascii=False)}
+            elif event.type == "tool_result":
+                yield {"type": "tool_result", "content": json.dumps(event.data, ensure_ascii=False)}
+            elif event.type == "error":
+                yield {"type": "error", "content": event.content}
+
+    return make_sse_response(_gen)
+
+
+# ── Graph Analytics ─────────────────────────────────────────────────────
+
+@expert_bp.route("/neighbors/<node_id>", methods=["GET"])
+def get_neighbors(node_id):
+    try:
+        depth = int(request.args.get("depth", 1))
+    except (ValueError, TypeError):
+        return jsonify({"detail": "depth must be an integer"}), 400
+    depth = min(depth, 5)
+    if not expert_db.get_node(node_id):
+        return jsonify({"detail": "Node not found"}), 404
+    return jsonify(expert_db.get_neighbors(node_id, depth))
+
+
+@expert_bp.route("/path", methods=["GET"])
+def find_path():
+    from_id = request.args.get("from")
+    to_id = request.args.get("to")
+    if not from_id or not to_id:
+        return jsonify({"detail": "Missing 'from' or 'to' parameter"}), 400
+    path = expert_db.find_shortest_path(from_id, to_id)
+    if not path:
+        return jsonify({"path": [], "nodes": []})
+    nodes = [expert_db.get_node(nid) for nid in path]
+    return jsonify({"path": path, "nodes": nodes})
+
+
+@expert_bp.route("/skill-experts/<skill_name>", methods=["GET"])
+def skill_experts(skill_name):
+    return jsonify(expert_db.get_skill_experts(skill_name))
+
+
+@expert_bp.route("/centrality", methods=["GET"])
+def centrality():
+    return jsonify(expert_db.get_graph_centrality())
+
+
+@expert_bp.route("/communities", methods=["GET"])
+def communities():
+    return jsonify(expert_db.get_communities())
+
+
 # ── Import ─────────────────────────────────────────────────────────────
 
 @expert_bp.route("/import/xlsx", methods=["POST"])

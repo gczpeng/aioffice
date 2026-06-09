@@ -8,6 +8,7 @@ interface Props {
   selectedNodeId: string | null;
   onSelectNode: (id: string | null) => void;
   getNeighborIds: (id: string) => Set<string>;
+  highlightedNodeIds?: Set<string>;
 }
 
 interface FGNode {
@@ -31,7 +32,7 @@ const NODE_SIZE: Record<NodeType, number> = {
   education: 5,
 };
 
-const ExpertGraphView: React.FC<Props> = ({ graph, selectedNodeId, onSelectNode, getNeighborIds }) => {
+const ExpertGraphView: React.FC<Props> = ({ graph, selectedNodeId, onSelectNode, getNeighborIds, highlightedNodeIds }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [hoverNode, setHoverNode] = useState<string | null>(null);
   const [filterType, setFilterType] = useState<NodeType | 'all'>('all');
@@ -61,13 +62,15 @@ const ExpertGraphView: React.FC<Props> = ({ graph, selectedNodeId, onSelectNode,
   }, [graph, filterType]);
 
   const highlightedNodes = useMemo(() => {
+    // AI-highlighted nodes take priority
+    if (highlightedNodeIds && highlightedNodeIds.size > 0) return highlightedNodeIds;
     if (!hoverNode && !selectedNodeId) return new Set<string>();
     const focusId = hoverNode || selectedNodeId;
     if (!focusId) return new Set<string>();
     const neighbors = getNeighborIds(focusId);
     neighbors.add(focusId);
     return neighbors;
-  }, [hoverNode, selectedNodeId, getNeighborIds]);
+  }, [hoverNode, selectedNodeId, getNeighborIds, highlightedNodeIds]);
 
   const nodeCanvasObject = useCallback((node: FGNode, ctx: CanvasRenderingContext2D, globalScale: number) => {
     const label = node.label;
