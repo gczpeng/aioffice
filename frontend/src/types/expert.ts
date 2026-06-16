@@ -92,7 +92,7 @@ export interface ExtractedProfile {
 // ── View Mode ──────────────────────────────────────────────────────────
 
 export type ExpertViewMode = 'graph' | 'table';
-export type AppMode = 'docs' | 'expert';
+export type AppMode = 'docs' | 'reimbursement' | 'expert';
 
 // ── Visual Config ──────────────────────────────────────────────────────
 

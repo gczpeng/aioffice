@@ -15,10 +15,16 @@ from app.services.document_parser import parse_docx
 from app.services.llm_service import stream_review_results
 from app.services import expert_db
 from app.routers.expert import expert_bp
+from app.modules.reimbursement import db as reimbursement_db
+from app.routers.reimbursement import reimbursement_bp
+from app.routers.scenario import scenario_bp
 
 app = Flask(__name__)
 expert_db.init_db()
 app.register_blueprint(expert_bp)
+reimbursement_db.init_db()
+app.register_blueprint(reimbursement_bp)
+app.register_blueprint(scenario_bp)
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # S2: 16MB upload limit
 
 # S4: CORS — allow configured origins, default to permissive for dev

@@ -8,7 +8,7 @@ interface Props {
   onSwitch: (id: string) => void;
   onCreate: () => void;
   onDelete: (id: string) => void;
-  mode?: 'docs' | 'expert';
+  mode?: 'docs' | 'reimbursement' | 'expert';
 }
 
 const Sidebar: React.FC<Props> = ({ sessions, activeSessionId, onSwitch, onCreate, onDelete, mode = 'docs' }) => {
@@ -28,7 +28,8 @@ const Sidebar: React.FC<Props> = ({ sessions, activeSessionId, onSwitch, onCreat
     return '新会话';
   };
 
-  const brandText = mode === 'expert' ? '专家库' : 'AI Docs 审查';
+  const brandText =
+    mode === 'expert' ? '专家库' : mode === 'reimbursement' ? '智能报销' : 'AI Docs 审查';
 
   if (collapsed) {
     return (
@@ -94,6 +95,16 @@ const Sidebar: React.FC<Props> = ({ sessions, activeSessionId, onSwitch, onCreat
             专家库管理模式。
             <br /><br />
             可通过右上角"添加专家"按钮录入，或在 AI 面板中使用检索、匹配、分析功能。
+          </div>
+        </div>
+      )}
+
+      {mode === 'reimbursement' && (
+        <div className="sidebar__list" style={{ padding: '16px' }}>
+          <div style={{ color: '#64748b', fontSize: 12, lineHeight: 1.6 }}>
+            智能报销工作台。
+            <br /><br />
+            选择报销类型 → 上传材料 → AI 识别 → 确认字段 → 生成报销文档。
           </div>
         </div>
       )}

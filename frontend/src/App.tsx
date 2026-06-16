@@ -1,10 +1,11 @@
 import { useState, useRef, useCallback } from 'react';
 import axios, { AxiosRequestConfig } from 'axios';
-import { Upload, FileText, ChevronLeft, Loader2, X, Users } from 'lucide-react';
+import { Upload, FileText, ChevronLeft, Loader2, X, Users, Receipt } from 'lucide-react';
 import './App.css';
 import ReviewWorkspace from './components/ReviewWorkspace';
 import Sidebar from './components/Sidebar';
 import ExpertDBWorkspace from './components/expert/ExpertDBWorkspace';
+import ReimbursementWorkspace from './components/reimbursement/ReimbursementWorkspace';
 import { useSessions } from './hooks/useSessions';
 import type { AppMode } from './types/expert';
 
@@ -119,13 +120,18 @@ function App() {
         mode={appMode}
       />
       <div className="app-main">
+        {/* Reimbursement mode — always mounted, hidden via CSS to preserve state */}
+        <div style={{ display: appMode === 'reimbursement' ? 'flex' : 'none', height: '100%', flexDirection: 'column' }}>
+          <ReimbursementWorkspace onBack={() => setAppMode('docs')} />
+        </div>
+
         {/* Expert mode — always mounted, hidden via CSS to preserve state */}
         <div style={{ display: appMode === 'expert' ? 'flex' : 'none', height: '100%', flexDirection: 'column' }}>
           <ExpertDBWorkspace onBack={handleExpertBack} />
         </div>
 
         {/* Docs mode */}
-        <div style={{ display: appMode === 'expert' ? 'none' : 'block', height: '100%' }}>
+        <div style={{ display: (appMode === 'expert' || appMode === 'reimbursement') ? 'none' : 'block', height: '100%' }}>
         {showReview ? (
           <div className="rw-page">
             <div className="rw-topbar">
@@ -241,6 +247,12 @@ function App() {
                     onClick={() => setAppMode('docs')}
                   >
                     <FileText size={14} /> AI Docs 审查
+                  </button>
+                  <button
+                    className={`mode-toggle__btn ${appMode === 'reimbursement' ? 'mode-toggle__btn--active' : ''}`}
+                    onClick={() => setAppMode('reimbursement')}
+                  >
+                    <Receipt size={14} /> 智能报销
                   </button>
                   <button
                     className={`mode-toggle__btn ${appMode === 'expert' ? 'mode-toggle__btn--active' : ''}`}
