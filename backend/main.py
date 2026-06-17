@@ -18,6 +18,9 @@ from app.routers.expert import expert_bp
 from app.modules.reimbursement import db as reimbursement_db
 from app.routers.reimbursement import reimbursement_bp
 from app.routers.scenario import scenario_bp
+from app.routers.policy_atlas import policy_atlas_bp
+from app.modules.policy_atlas import db as policy_atlas_db
+from app.modules.policy_atlas import seed as policy_atlas_seed
 
 app = Flask(__name__)
 expert_db.init_db()
@@ -25,6 +28,10 @@ app.register_blueprint(expert_bp)
 reimbursement_db.init_db()
 app.register_blueprint(reimbursement_bp)
 app.register_blueprint(scenario_bp)
+app.register_blueprint(policy_atlas_bp)
+# 制度全景：初始化表 + 首次自动种子国企示例数据
+policy_atlas_db.init_db()
+policy_atlas_seed.seed_all(force=False)
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # S2: 16MB upload limit
 
 # S4: CORS — allow configured origins, default to permissive for dev
