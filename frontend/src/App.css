@@ -108,6 +108,14 @@ body {
   border-radius: 6px;
 }
 
+.sidebar__nav {
+  padding: 10px 8px 6px;
+  border-bottom: 1px solid #334155;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .sidebar__list {
   flex: 1;
   overflow-y: auto;
