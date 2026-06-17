@@ -1,11 +1,21 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Paragraph, ReviewItem } from '../types';
+import type { AppMode } from '../types/expert';
+import type { AssistantMessage } from '../types/assistant';
+import type { ReimbursementSessionState } from '../types/reimbursement';
 
 export interface Session {
   id: string;
   title: string;
   createdAt: number;
-  status: 'new' | 'reviewing' | 'complete' | 'error';
+  status: 'new' | 'processing' | 'reviewing' | 'complete' | 'error';
+  /** 会话所属场景大类（默认 assistant 平台首页）。旧数据加载时归一化补全。 */
+  mode?: AppMode;
+  /** 平台助手对话消息流（assistant 场景）。 */
+  messages?: AssistantMessage[];
+  /** 报销会话持久化状态（支持跨会话/刷新恢复报销现场）。 */
+  reimbursement?: ReimbursementSessionState;
+  // ── 旧 docs 审查字段（保留兼容，不删除）──
   mainFile: {
     id: string;
     name: string;
@@ -33,10 +43,20 @@ function generateId(): string {
   }
 }
 
+/** 归一化旧会话：补默认 mode/messages，兼容历史 docs 审查数据。 */
+function normalizeSession(s: Session): Session {
+  if (!s.mode) s.mode = s.mainFile ? 'docs' : 'assistant';
+  if (!Array.isArray(s.messages)) s.messages = [];
+  return s;
+}
+
 function loadSessions(): Session[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed: Session[] = JSON.parse(raw);
+      return parsed.map(normalizeSession);
+    }
   } catch { /* ignore corrupt data */ }
   return [];
 }
@@ -104,6 +124,8 @@ function createEmptySession(): Session {
     title: '新会话',
     createdAt: Date.now(),
     status: 'new',
+    mode: 'assistant',
+    messages: [],
     mainFile: null,
     standardFile: null,
     prompt: '',

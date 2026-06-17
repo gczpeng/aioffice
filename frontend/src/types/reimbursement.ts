@@ -209,3 +209,17 @@ export function stageFlowIndex(stage: ReimbursementStage): number {
   const idx = STAGE_FLOW.indexOf(stage);
   return idx === -1 ? 0 : idx;
 }
+
+// ── 会话持久化 ──────────────────────────────────────────────────────────
+
+/** 报销会话持久化状态：写入 session.reimbursement，支持跨会话/刷新恢复报销现场。 */
+export interface ReimbursementSessionState {
+  taskId?: number | null;
+  scenarioType?: ReimbursementScenarioType;
+  stage: ReimbursementStage;
+  selectedTemplateIds: number[];
+  materials: Material[];
+  previewData?: PreviewResponse | null;
+  formFields: FormField[];
+  generateResult?: GenerateResponse | null;
+}

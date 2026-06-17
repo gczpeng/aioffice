@@ -48,6 +48,24 @@ def detect():
             "next_action": "ask_upload_materials",
         })
 
+    # 专家库大类
+    if any(k in message for k in EXPERT_KEYWORDS):
+        return ok({
+            "scenario": "expert",
+            "sub_scenario": None,
+            "confidence": 0.85,
+            "next_action": "open_expert_workspace",
+        })
+
+    # 文档审查 / 合同类
+    if any(k in message for k in CONTRACT_KEYWORDS):
+        return ok({
+            "scenario": "docs",
+            "sub_scenario": "contract_review",
+            "confidence": 0.85,
+            "next_action": "ask_upload_document",
+        })
+
     # 暂未命中已知大类
     return ok({
         "scenario": "unknown",
