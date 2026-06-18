@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import axios, { AxiosRequestConfig } from 'axios';
 import { Upload, FileText, ChevronLeft, Loader2, X, Users, Receipt, Sparkles, Database } from 'lucide-react';
 import './App.css';
@@ -28,7 +29,27 @@ function genMsgId(): string {
 
 function App() {
   const { sessions, activeSession, createSession, switchSession, updateSession, deleteSession } = useSessions();
-  const [appMode, setAppMode] = useState<AppMode>('assistant');
+  const [appMode, setAppModeRaw] = useState<AppMode>('assistant');
+
+  // 模式切换走浏览器原生 View Transitions（内置 FLIP，交叉淡入），
+  // 实现「进入/离开专题丝滑过渡」；不支持或用户偏好减少动效时降级为直接切换。
+  // 所有 setAppMode(...) 调用点自动获得过渡，无需逐处改造。
+  const setAppMode = useCallback((mode: AppMode) => {
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => unknown;
+    };
+    if (typeof doc.startViewTransition !== 'function' || reduceMotion) {
+      setAppModeRaw(mode);
+      return;
+    }
+    // flushSync 确保 React 在视图过渡捕获前后状态前完成 DOM 更新
+    doc.startViewTransition(() => {
+      flushSync(() => setAppModeRaw(mode));
+    });
+  }, []);
 
   // assistant 对话场景状态
   const [activeScenario, setActiveScenario] = useState<'docs' | 'reimbursement' | 'expert' | null>(null);

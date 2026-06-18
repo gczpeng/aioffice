@@ -208,6 +208,25 @@ a {
 }
 
 /* ────────────────────────────────────────────────
+ * 模式切换的浏览器原生视图过渡（View Transitions API）
+ * setAppMode 调用 startViewTransition 触发；此处用 Material 曲线优化默认交叉淡入。
+ * reduced-motion 时 JS 侧已跳过 startViewTransition，不会触发过渡。
+ * 后续统一对话栏落地后，给对话区加 view-transition-name 即可升级为容器变换。
+ * ──────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--dur-medium-3);
+  }
+  ::view-transition-old(root) {
+    animation-timing-function: var(--ease-emphasized-accel);
+  }
+  ::view-transition-new(root) {
+    animation-timing-function: var(--ease-emphasized-decel);
+  }
+}
+
+/* ────────────────────────────────────────────────
  * 无障碍：尊重「减少动效」系统设置 → 降级为瞬时切换
  * 丝滑铁律的最后兜底：用户偏好优先于任何动画
  * ──────────────────────────────────────────────── */
