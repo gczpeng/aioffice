@@ -26,7 +26,7 @@ const MermaidRenderer: React.FC<Props> = ({ chart }) => {
     render();
   }, [chart]);
 
-  if (error) return <div style={{ color: '#dc2626', fontSize: 12 }}>{error}</div>;
+  if (error) return <div style={{ color: 'var(--color-danger)', fontSize: 'var(--fs-xs)' }}>{error}</div>;
   return <div ref={containerRef} className="mermaid-container" />;
 };
 

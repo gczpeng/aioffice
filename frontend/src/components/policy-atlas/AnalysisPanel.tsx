@@ -71,7 +71,7 @@ const AnalysisPanel: React.FC<Props> = ({ open, onClose, onHighlights, onSelectP
         </div>
 
         {!running && items.length === 0 && (
-          <button className="pa-btn pa-btn--solid" style={{ width: '100%', justifyContent: 'center', padding: 10, color: '#fff', background: '#2563eb' }} onClick={start}>
+          <button className="pa-btn pa-btn--solid" style={{ width: '100%', justifyContent: 'center', padding: 10, color: 'var(--color-text-inverse)', background: 'var(--color-primary)' }} onClick={start}>
             <Sparkles size={15} /> 开始 AI 分析
           </button>
         )}
@@ -84,12 +84,12 @@ const AnalysisPanel: React.FC<Props> = ({ open, onClose, onHighlights, onSelectP
 
         {items.length > 0 && (
           <div style={{ marginTop: 14 }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: '#475569', marginBottom: 8 }}>结构化结论（已注入可视化）</div>
+            <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--color-text-secondary)', marginBottom: 8 }}>结构化结论（已注入可视化）</div>
             {items.map((it, i) => {
               const ids = (it as any).policyIds || (it as any).target_ids || [];
               const sev = (it as any).severity || (it as any).priority || 'low';
               return (
-                <div className="pa-finding" key={i} style={{ borderLeftColor: it.type === 'conflict_hotspot' ? '#dc2626' : it.type === 'recommendation' ? '#2563eb' : '#ea580c' }}>
+                <div className="pa-finding" key={i} style={{ borderLeftColor: it.type === 'conflict_hotspot' ? 'var(--color-danger)' : it.type === 'recommendation' ? 'var(--color-primary)' : 'var(--color-warning)' }}>
                   <div className="pa-finding__head">
                     {itemIcon(it.type)}
                     <span className="pa-finding__title">{it.title}</span>
@@ -100,7 +100,7 @@ const AnalysisPanel: React.FC<Props> = ({ open, onClose, onHighlights, onSelectP
                     <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                       {ids.slice(0, 6).map((id: string) => (
                         <button key={id} onClick={() => onSelectPolicy(id)}
-                          style={{ fontSize: 10, color: '#2563eb', background: '#eff6ff', border: 'none', borderRadius: 4, padding: '1px 6px', cursor: 'pointer' }}>
+                          style={{ fontSize: 10, color: 'var(--color-primary)', background: 'var(--color-primary-soft)', border: 'none', borderRadius: 4, padding: '1px 6px', cursor: 'pointer' }}>
                           定位 →
                         </button>
                       ))}

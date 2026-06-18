@@ -22,7 +22,7 @@ const CategoryMatrix: React.FC<Props> = ({ matrix, highlightIds, onSelectPolicy 
     <div className="pa-card" style={{ overflow: 'auto' }}>
       <h4 className="pa-card__title">
         治理领域 × 效力层级 覆盖矩阵
-        <span style={{ fontWeight: 400, color: '#94a3b8', fontSize: 11, marginLeft: 6 }}>
+        <span style={{ fontWeight: 400, color: 'var(--color-text-disabled)', fontSize: 'var(--fs-caption)', marginLeft: 6 }}>
           （颜色深浅=制度数量，灰格=覆盖缺口）
         </span>
       </h4>
@@ -65,7 +65,7 @@ const CategoryMatrix: React.FC<Props> = ({ matrix, highlightIds, onSelectPolicy 
                   );
                 })}
                 <td>
-                  <div style={{ fontWeight: 600, color: '#1e293b', fontSize: 12 }}>{rowTotal}</div>
+                  <div style={{ fontWeight: 600, color: 'var(--color-text-primary)', fontSize: 'var(--fs-xs)' }}>{rowTotal}</div>
                 </td>
               </tr>
             );

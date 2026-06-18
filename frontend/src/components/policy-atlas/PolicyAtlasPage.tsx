@@ -55,7 +55,7 @@ const PolicyAtlasPage: React.FC<Props> = ({ onBack }) => {
           <button className="pa-btn" onClick={onBack} title="返回"><ChevronLeft size={16} /> 返回</button>
           <Database size={18} /> 制度全景 · Policy Atlas
           {data.overview && (
-            <span style={{ fontSize: 12, fontWeight: 400, opacity: 0.85, marginLeft: 8 }}>
+            <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 400, opacity: 0.85, marginLeft: 8 }}>
               {data.overview.total} 项制度 · {data.overview.conflictTotal} 处冲突
             </span>
           )}

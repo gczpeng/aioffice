@@ -90,7 +90,7 @@ const ExpertDBWorkspace: React.FC<Props> = ({ onBack }) => {
         <div>关系: <span>{expertGraph.stats.total_edges || 0}</span></div>
         <button
           className={`ed-topbar__view-btn ${showCharts ? 'ed-topbar__view-btn--active' : ''}`}
-          style={{ marginLeft: 'auto', fontSize: 12, padding: '3px 10px', borderRadius: 4 }}
+          style={{ marginLeft: 'auto', fontSize: 'var(--fs-xs)', padding: '3px 10px', borderRadius: 4 }}
           onClick={() => setShowCharts(prev => !prev)}
         >
           <BarChart3 size={13} /> 图表

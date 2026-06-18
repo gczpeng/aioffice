@@ -56,28 +56,28 @@ const ExpertProfileDetail: React.FC<Props> = ({ node, edges, graph, onClose, onD
               className="ed-form-input"
               value={editLabel}
               onChange={e => setEditLabel(e.target.value)}
-              style={{ width: 150, fontSize: 14 }}
+              style={{ width: 150, fontSize: 'var(--fs-body-md)' }}
             />
           ) : (
             node.label
           )}
-          <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 400 }}>
+          <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--color-text-disabled)', fontWeight: 400 }}>
             {NODE_LABELS[node.type]}
           </span>
         </h3>
         <div style={{ display: 'flex', gap: 4 }}>
           {editing ? (
             <>
-              <button className="ed-btn ed-btn-primary" onClick={handleSave} style={{ padding: '4px 12px', fontSize: 12 }}>
+              <button className="ed-btn ed-btn-primary" onClick={handleSave} style={{ padding: '4px 12px', fontSize: 'var(--fs-xs)' }}>
                 <Save size={12} /> 保存
               </button>
-              <button className="ed-btn" onClick={() => setEditing(false)} style={{ padding: '4px 12px', fontSize: 12 }}>
+              <button className="ed-btn" onClick={() => setEditing(false)} style={{ padding: '4px 12px', fontSize: 'var(--fs-xs)' }}>
                 取消
               </button>
             </>
           ) : (
             <>
-              <button className="ed-btn" onClick={() => setEditing(true)} style={{ padding: '4px 12px', fontSize: 12 }}>
+              <button className="ed-btn" onClick={() => setEditing(true)} style={{ padding: '4px 12px', fontSize: 'var(--fs-xs)' }}>
                 编辑
               </button>
               <button className="ed-btn ed-btn-danger" onClick={() => { if (confirm('确定删除此节点？')) onDelete(node.id); }} style={{ padding: '4px 8px' }}>
@@ -124,7 +124,7 @@ const ExpertProfileDetail: React.FC<Props> = ({ node, edges, graph, onClose, onD
                 <div className="ed-detail-value">{String(value)}</div>
               </div>
             )) : (
-              <div style={{ color: '#94a3b8', fontSize: 13 }}>暂无详细信息</div>
+              <div style={{ color: 'var(--color-text-disabled)', fontSize: 'var(--fs-body)' }}>暂无详细信息</div>
             )}
           </div>
         )}

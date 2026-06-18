@@ -39,7 +39,7 @@ const TreeNode: React.FC<{
         <span className="pa-tree-code">{node.code}</span>
         <span className="pa-tree-title">{node.title}</span>
         {node.department && (
-          <span style={{ fontSize: 11, color: '#94a3b8' }}>{node.department}</span>
+          <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--color-text-disabled)' }}>{node.department}</span>
         )}
       </div>
       {hasChildren && open && (

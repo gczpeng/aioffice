@@ -57,26 +57,26 @@ const ExpertTable: React.FC<Props> = ({ graph, selectedNodeId, onSelectNode }) =
 
   return (
     <div className="ed-table-container">
-      <div style={{ padding: '10px 14px', display: 'flex', gap: 8, borderBottom: '1px solid #e2e8f0' }}>
+      <div style={{ padding: '10px 14px', display: 'flex', gap: 8, borderBottom: '1px solid var(--color-border)' }}>
         <input
           className="ed-form-input"
           placeholder="搜索..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          style={{ width: 200, fontSize: 12 }}
+          style={{ width: 200, fontSize: 'var(--fs-xs)' }}
         />
         <select
           className="ed-form-input"
           value={filterType}
           onChange={e => setFilterType(e.target.value as NodeType | 'all')}
-          style={{ width: 120, fontSize: 12 }}
+          style={{ width: 120, fontSize: 'var(--fs-xs)' }}
         >
           <option value="all">全部类型</option>
           {(Object.keys(NODE_LABELS) as NodeType[]).map(t => (
             <option key={t} value={t}>{NODE_LABELS[t]}</option>
           ))}
         </select>
-        <span style={{ fontSize: 12, color: '#64748b', lineHeight: '32px' }}>
+        <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--color-text-muted)', lineHeight: '32px' }}>
           共 {filtered.length} 条
         </span>
       </div>
@@ -132,7 +132,7 @@ const ExpertTable: React.FC<Props> = ({ graph, selectedNodeId, onSelectNode }) =
           ))}
           {filtered.length === 0 && (
             <tr>
-              <td colSpan={columns.length + 1} style={{ textAlign: 'center', padding: 32, color: '#94a3b8' }}>
+              <td colSpan={columns.length + 1} style={{ textAlign: 'center', padding: 32, color: 'var(--color-text-disabled)' }}>
                 暂无数据
               </td>
             </tr>

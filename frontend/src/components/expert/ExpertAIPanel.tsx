@@ -69,10 +69,10 @@ const ExpertAIPanel: React.FC<Props> = ({ messages, isStreaming, sendMessage, st
 
       <div className="ed-ai-messages">
         {messages.length === 0 && (
-          <div style={{ color: '#94a3b8', fontSize: 13, textAlign: 'center', padding: 32 }}>
+          <div style={{ color: 'var(--color-text-disabled)', fontSize: 'var(--fs-body)', textAlign: 'center', padding: 32 }}>
             选择操作模式后输入内容开始对话
             <br /><br />
-            <span style={{ fontSize: 12 }}>
+            <span style={{ fontSize: 'var(--fs-xs)' }}>
               <b>对话</b> — 关于专家库的自由问答<br />
               <b>检索</b> — 语义搜索专家<br />
               <b>匹配</b> — 按需求匹配专家<br />
@@ -108,7 +108,7 @@ const ExpertAIPanel: React.FC<Props> = ({ messages, isStreaming, sendMessage, st
             rows={1}
           />
           {isStreaming ? (
-            <button className="ed-ai-send" onClick={stopStreaming} style={{ background: '#dc2626' }}>
+            <button className="ed-ai-send" onClick={stopStreaming} style={{ background: 'var(--color-danger)' }}>
               <Square size={12} />
             </button>
           ) : (

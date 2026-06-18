@@ -1,0 +1,221 @@
+/**
+ * theme.css — AIOffice 统一设计系统（Material Design 3）
+ * 视觉方向：紧凑 · 小圆角 · 高密度 · 丝滑
+ *
+ * 这是全仓唯一的 token 来源。改主题/换主色只动这里（+ Figma Variables）。
+ * 语义层(Semantic)只引用 Primitive，业务样式只引用 Semantic —— 三层单向依赖。
+ */
+
+:root {
+  /* ── 字体 ── */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* ────────────────────────────────────────────────
+   * 颜色 · Primitive（原始色板，仅 Semantic 引用）
+   * 现有隐性 slate + blue + 状态色，正式化
+   * ──────────────────────────────────────────────── */
+  --blue-50: #eff6ff;   --blue-100: #dbeafe; --blue-300: #93c5fd; --blue-400: #60a5fa;
+  --blue-500: #3b82f6;  --blue-600: #2563eb; --blue-700: #1d4ed8; --blue-800: #1e40af;
+  --slate-50: #f8fafc;  --slate-100: #f1f5f9; --slate-200: #e2e8f0; --slate-300: #cbd5e1;
+  --slate-400: #94a3b8; --slate-500: #64748b; --slate-600: #475569; --slate-700: #334155;
+  --slate-800: #1e293b; --slate-900: #0f172a;
+  --gray-200: #e5e7eb;  --gray-500: #6b7280;
+  --green-50: #f0fdf4;  --green-600: #16a34a; --green-700: #15803d;
+  --amber-50: #fffbeb;  --amber-500: #f59e0b; --amber-600: #d97706; --amber-700: #b45309;
+  --red-50: #fef2f2;    --red-500: #ef4444;   --red-600: #dc2626;   --red-700: #b91c1c;
+  --cyan-50: #ecfeff;   --cyan-600: #0891b2;  --cyan-700: #0e7490;
+
+  /* ────────────────────────────────────────────────
+   * 颜色 · Semantic（语义 token，业务样式只用这些）
+   * ──────────────────────────────────────────────── */
+  /* 文字 */
+  --color-text-primary:   var(--slate-800);
+  --color-text-secondary: var(--slate-600);
+  --color-text-muted:     var(--slate-500);
+  --color-text-disabled:  var(--slate-400);
+  --color-text-inverse:   var(--slate-50);     /* 深底上的浅字 */
+  /* 背景 */
+  --color-bg-app:     var(--slate-50);
+  --color-bg-surface: #ffffff;                  /* 卡片/面板 */
+  --color-bg-subtle:  var(--slate-100);         /* 次级 / hover */
+  --color-bg-inverse: var(--slate-800);         /* 侧栏深底 */
+  /* 边框 / 分隔 */
+  --color-border:        var(--slate-200);
+  --color-border-strong: var(--slate-300);
+  --color-divider-dark:  var(--slate-700);
+  /* 主色 */
+  --color-primary:       var(--blue-600);
+  --color-primary-hover: var(--blue-700);
+  --color-primary-soft:  var(--blue-50);
+  --color-primary-ring:  rgba(37, 99, 235, .35);
+  /* 状态色（前景 / 底，单一值消除同语义多色）*/
+  --color-success:    var(--green-600);  --color-success-bg:  var(--green-50);
+  --color-warning:    var(--amber-600);  --color-warning-bg:  var(--amber-50);
+  --color-danger:     var(--red-600);    --color-danger-bg:   var(--red-50);
+  --color-info:       var(--cyan-600);   --color-info-bg:     var(--cyan-50);
+
+  /* ────────────────────────────────────────────────
+   * 字号 / 行高 / 字重（Type Scale）
+   * 现状 11/12/13/14/15/16 六档散用 → 收敛为正文5档 + 标题3档 + display
+   * ──────────────────────────────────────────────── */
+  --fs-caption: 11px;  --lh-caption: 1.45;  --fw-caption: 400;   /* 辅助、时间戳 */
+  --fs-xs:      12px;  --lh-xs:      1.5;   --fw-xs:      400;   /* 标签、元信息 */
+  --fs-body:    13px;  --lh-body:    1.6;   --fw-body:    400;   /* 正文（主流）*/
+  --fs-body-md: 14px;  --lh-body-md: 1.6;   --fw-body-md: 500;   /* 强调正文、按钮 */
+  --fs-lg:      16px;  --lh-lg:      1.5;   --fw-lg:      600;   /* 区块标题 */
+  --fs-xl:      20px;  --lh-xl:      1.4;   --fw-xl:      600;   /* 页内标题 */
+  --fs-2xl:     24px;  --lh-2xl:     1.3;   --fw-2xl:     700;   /* 工作台标题 */
+  --fs-3xl:     28px;  --lh-3xl:     1.2;   --fw-3xl:     700;
+  --fs-display: 44px;  --lh-display: 1.1;   --fw-display: 800;   /* 大数字 */
+
+  /* ────────────────────────────────────────────────
+   * 间距（4px 基准）
+   * ──────────────────────────────────────────────── */
+  --space-0: 0;   --space-1: 4px;   --space-2: 8px;   --space-3: 12px;
+  --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  --space-10: 40px; --space-12: 48px; --space-16: 64px;
+
+  /* ────────────────────────────────────────────────
+   * 密度（Material compact，内容密度大的关键）
+   * ──────────────────────────────────────────────── */
+  --control-h-sm: 28px; --control-h-md: 32px; --control-h-lg: 36px;   /* 控件高度 */
+  --row-h-sm: 32px;     --row-h-md: 36px;                              /* 列表/表格行高 */
+  --btn-pad-y: 6px;     --btn-pad-x: 12px;     /* 按钮（原 8/16 收紧）*/
+  --input-pad-y: 6px;   --input-pad-x: 10px;
+  --card-pad: 12px;                              /* 卡片内边距（原 16 收紧）*/
+  --gap-inline: 8px;    --gap-stack: 12px;      /* 行内 / 纵向间距 */
+
+  /* ────────────────────────────────────────────────
+   * 圆角（小圆角 · 较通用 Material 整体下调一档）
+   * 默认控件 4px、卡片 6px、面板 8px —— 更锐利工具感
+   * ──────────────────────────────────────────────── */
+  --radius-none: 0; --radius-xs: 2px; --radius-sm: 4px; --radius-md: 6px;
+  --radius-lg: 8px; --radius-xl: 12px; --radius-full: 9999px;
+
+  /* ────────────────────────────────────────────────
+   * 海拔（Material Elevation，统一 rgba(15,23,42,*)）
+   * ──────────────────────────────────────────────── */
+  --elevation-0: none;                                                            /* 同表面，靠分隔线 */
+  --elevation-1: 0 1px 2px rgba(15, 23, 42, .10), 0 1px 3px rgba(15, 23, 42, .08); /* 悬浮/hover/粘性 */
+  --elevation-2: 0 2px 6px rgba(15, 23, 42, .10);                                 /* 卡片、raised 按钮 */
+  --elevation-3: 0 6px 16px rgba(15, 23, 42, .12);                                /* 下拉、抽屉 */
+  --elevation-4: 0 12px 28px rgba(15, 23, 42, .14);                               /* 弹窗、FAB */
+  --ring-focus: 0 0 0 3px var(--color-primary-ring);                              /* 聚焦环 a11y */
+
+  /* tonal elevation：抬升表面叠 primary 淡色调（浅底强化层级）*/
+  --surface-tint-1: color-mix(in srgb, var(--color-primary) 5%, var(--color-bg-surface));
+  --surface-tint-2: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg-surface));
+
+  /* state layer：交互态用半透明覆盖层，不用边框变色（Material 标志性反馈）*/
+  --state-layer-hover:   color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+  --state-layer-focus:   color-mix(in srgb, var(--color-text-primary) 10%, transparent);
+  --state-layer-pressed: color-mix(in srgb, var(--color-text-primary) 10%, transparent);
+  /* 深色侧栏上的状态层（on-color = 浅字）*/
+  --state-layer-hover-inverse:   color-mix(in srgb, var(--color-text-inverse) 8%, transparent);
+  --state-layer-focus-inverse:   color-mix(in srgb, var(--color-text-inverse) 10%, transparent);
+  --state-layer-pressed-inverse: color-mix(in srgb, var(--color-text-inverse) 10%, transparent);
+
+  /* ────────────────────────────────────────────────
+   * 动效（Material Motion · emphasized 曲线 + 时长 token）
+   * ──────────────────────────────────────────────── */
+  --ease-standard:         cubic-bezier(.2, 0, 0, 1);
+  --ease-standard-decel:   cubic-bezier(0, 0, 0, 1);
+  --ease-standard-accel:   cubic-bezier(.3, 0, 1, 1);
+  --ease-emphasized:       cubic-bezier(.2, 0, 0, 1);
+  --ease-emphasized-decel: cubic-bezier(.05, .7, .1, 1);     /* 进入（容器变换/展开）*/
+  --ease-emphasized-accel: cubic-bezier(.3, 0, .8, .15);     /* 离开（容器变换/收起）*/
+  --dur-short-2: 150ms; --dur-short-3: 200ms;                /* 状态层、hover、小元素 */
+  --dur-medium-2: 300ms; --dur-medium-3: 350ms;              /* 容器变换、抽屉、布局 */
+  --dur-long: 450ms;                                         /* 大范围形变 */
+
+  /* ────────────────────────────────────────────────
+   * z-index 层级
+   * ──────────────────────────────────────────────── */
+  --z-drawer: 1000; --z-modal: 1100; --z-toast: 1200;
+}
+
+/* ────────────────────────────────────────────────
+ * 全局重置（现状缺失，补齐）
+ * ──────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px; /* 根基线，供 rem 与一致字号 */
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-app);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* 键盘聚焦环（默认仅键盘 :focus-visible 触发，不影响鼠标点击）*/
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
+  border-radius: inherit;
+}
+
+/* 链接色继承主色，保持单一视觉锚点 */
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+/* ────────────────────────────────────────────────
+ * Material 动效 keyframes（丝滑铁律：只动 transform/opacity，GPU 合成不重排）
+ * 供组件按需引用：animation: md-slide-up var(--dur-short-3) var(--ease-emphasized-decel);
+ * ──────────────────────────────────────────────── */
+@keyframes md-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes md-slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes md-scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+/* fade through：首页↔专题顶层切换（先淡出缩小再淡入）*/
+@keyframes md-fade-through-out {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(0.98); }
+}
+@keyframes md-fade-through-in {
+  from { opacity: 0; transform: scale(0.98); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ────────────────────────────────────────────────
+ * 无障碍：尊重「减少动效」系统设置 → 降级为瞬时切换
+ * 丝滑铁律的最后兜底：用户偏好优先于任何动画
+ * ──────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

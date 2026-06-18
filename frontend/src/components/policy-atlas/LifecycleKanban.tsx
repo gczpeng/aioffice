@@ -21,7 +21,7 @@ const LifecycleKanban: React.FC<Props> = ({ lifecycle, highlightIds, onSelectPol
               <span className="pa-kanban__count">{items.length}</span>
             </div>
             <div className="pa-kanban__list">
-              {items.length === 0 && <div style={{ fontSize: 11, color: '#cbd5e1', padding: 8 }}>—</div>}
+              {items.length === 0 && <div style={{ fontSize: 'var(--fs-caption)', color: '#cbd5e1', padding: 8 }}>—</div>}
               {items.map(p => (
                 <div
                   key={p.id}
@@ -33,7 +33,7 @@ const LifecycleKanban: React.FC<Props> = ({ lifecycle, highlightIds, onSelectPol
                   <div className="pa-kanban__name">{p.title}</div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span className="pa-kanban__code">{p.code}</span>
-                    <span style={{ fontSize: 10, color: '#94a3b8' }}>{p.effectiveDate || '-'}</span>
+                    <span style={{ fontSize: 10, color: 'var(--color-text-disabled)' }}>{p.effectiveDate || '-'}</span>
                   </div>
                 </div>
               ))}

@@ -31,7 +31,7 @@ const MermaidBlock: React.FC<{ def: string; id: string }> = ({ def, id }) => {
     return () => { cancelled = true; };
   }, [def, id]);
 
-  if (err) return <div style={{ color: '#dc2626', fontSize: 12, padding: 8 }}>流程图渲染失败：{err}</div>;
+  if (err) return <div style={{ color: 'var(--color-danger)', fontSize: 'var(--fs-xs)', padding: 8 }}>流程图渲染失败：{err}</div>;
   return <div ref={ref} className="pa-flow__canvas" />;
 };
 
@@ -48,7 +48,7 @@ const ProcessFlows: React.FC<Props> = ({ processes, onSelectPolicy }) => {
             {p.policyId && (
               <button
                 onClick={() => onSelectPolicy?.(p.policyId)}
-                style={{ fontSize: 11, color: '#2563eb', background: 'none', border: 'none', cursor: 'pointer' }}
+                style={{ fontSize: 'var(--fs-caption)', color: 'var(--color-primary)', background: 'none', border: 'none', cursor: 'pointer' }}
               >
                 查看制度 →
               </button>

@@ -212,7 +212,7 @@ const ExpertEntryModal: React.FC<Props> = ({ onClose, onCreateNode, onCreateEdge
           <button className="ed-modal-close" onClick={onClose}><X size={20} /></button>
         </div>
 
-        <div style={{ display: 'flex', gap: 0, borderBottom: '1px solid #e2e8f0' }}>
+        <div style={{ display: 'flex', gap: 0, borderBottom: '1px solid var(--color-border)' }}>
           {([
             ['manual', '手动录入'],
             ['ai', 'AI 提取'],
@@ -222,10 +222,10 @@ const ExpertEntryModal: React.FC<Props> = ({ onClose, onCreateNode, onCreateEdge
               key={m}
               onClick={() => setMode(m)}
               style={{
-                flex: 1, padding: '10px 0', border: 'none', background: mode === m ? '#eff6ff' : 'white',
-                borderBottom: mode === m ? '2px solid #2563eb' : '2px solid transparent',
-                cursor: 'pointer', fontSize: 13, fontWeight: mode === m ? 600 : 400,
-                color: mode === m ? '#2563eb' : '#64748b',
+                flex: 1, padding: '10px 0', border: 'none', background: mode === m ? 'var(--color-primary-soft)' : 'var(--color-text-inverse)',
+                borderBottom: mode === m ? '2px solid var(--color-primary)' : '2px solid transparent',
+                cursor: 'pointer', fontSize: 'var(--fs-body)', fontWeight: mode === m ? 600 : 400,
+                color: mode === m ? 'var(--color-primary)' : 'var(--color-text-muted)',
               }}
             >
               {label}
@@ -284,7 +284,7 @@ const ExpertEntryModal: React.FC<Props> = ({ onClose, onCreateNode, onCreateEdge
                   <div className="ed-upload-zone" onClick={() => fileInputRef.current?.click()}>
                     <Upload size={32} />
                     <p>点击上传文档（简历、简介等）</p>
-                    <p style={{ fontSize: 12 }}>AI 将自动提取专家信息</p>
+                    <p style={{ fontSize: 'var(--fs-xs)' }}>AI 将自动提取专家信息</p>
                   </div>
                   <input
                     ref={fileInputRef}
@@ -296,7 +296,7 @@ const ExpertEntryModal: React.FC<Props> = ({ onClose, onCreateNode, onCreateEdge
                 </div>
               )}
               {uploading && (
-                <div style={{ textAlign: 'center', padding: 32, color: '#64748b' }}>
+                <div style={{ textAlign: 'center', padding: 32, color: 'var(--color-text-muted)' }}>
                   <Loader2 size={32} className="spin" style={{ margin: '0 auto 12px' }} />
                   <p>AI 正在分析文档...</p>
                 </div>
@@ -338,7 +338,7 @@ const ExpertEntryModal: React.FC<Props> = ({ onClose, onCreateNode, onCreateEdge
                 </div>
               )}
               {aiText && !extracted && (
-                <div style={{ whiteSpace: 'pre-wrap', fontSize: 13, color: '#334155' }}>{aiText}</div>
+                <div style={{ whiteSpace: 'pre-wrap', fontSize: 'var(--fs-body)', color: '#334155' }}>{aiText}</div>
               )}
             </div>
           )}
@@ -349,7 +349,7 @@ const ExpertEntryModal: React.FC<Props> = ({ onClose, onCreateNode, onCreateEdge
               <div className="ed-upload-zone" onClick={() => importInputRef.current?.click()}>
                 <Upload size={32} />
                 <p>点击上传 Excel 文件 (.xlsx)</p>
-                <p style={{ fontSize: 12 }}>批量导入专家信息</p>
+                <p style={{ fontSize: 'var(--fs-xs)' }}>批量导入专家信息</p>
               </div>
               <input
                 ref={importInputRef}
@@ -363,7 +363,7 @@ const ExpertEntryModal: React.FC<Props> = ({ onClose, onCreateNode, onCreateEdge
                   <h4>导入结果</h4>
                   <p>成功导入: <strong>{importResult.imported}</strong> 条</p>
                   {importResult.errors?.length > 0 && (
-                    <div style={{ color: '#dc2626', fontSize: 12, marginTop: 8 }}>
+                    <div style={{ color: 'var(--color-danger)', fontSize: 'var(--fs-xs)', marginTop: 8 }}>
                       {importResult.errors.length} 行出错
                     </div>
                   )}

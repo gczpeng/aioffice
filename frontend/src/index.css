@@ -1,4 +1,2 @@
-body {
-  margin: 0;
-  padding: 0;
-}
+/* 全局重置与设计 token 已统一收敛至 styles/theme.css（先于本文件加载）。
+ * 此处保留为占位，便于未来放置少量无法 token 化的全局补丁。 */

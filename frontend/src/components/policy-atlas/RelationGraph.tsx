@@ -162,7 +162,7 @@ const RelationGraph: React.FC<Props> = ({ graph, highlightIds, onSelectPolicy })
       )}
 
       <div className="pa-graph-legend">
-        <div style={{ fontWeight: 600, marginBottom: 2, color: '#1e293b' }}>领域配色</div>
+        <div style={{ fontWeight: 600, marginBottom: 2, color: 'var(--color-text-primary)' }}>领域配色</div>
         {Object.entries(graph.categoryColors || {}).slice(0, 8).map(([k, c]) => (
           <div className="pa-graph-legend-item" key={k}>
             <span className="pa-graph-legend-dot" style={{ background: c }} />{k}

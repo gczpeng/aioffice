@@ -148,24 +148,20 @@ const Sidebar: React.FC<Props> = ({
       )}
 
       {mode === 'expert' && (
-        <div className="sidebar__list" style={{ padding: '16px' }}>
-          <div style={{ color: '#64748b', fontSize: 12, lineHeight: 1.6 }}>
-            专家库管理模式。
-            <br />
-            <br />
-            可通过右上角"添加专家"按钮录入，或在 AI 面板中使用检索、匹配、分析功能。
-          </div>
+        <div className="sidebar__hint">
+          专家库管理模式。
+          <br />
+          <br />
+          可通过右上角"添加专家"按钮录入，或在 AI 面板中使用检索、匹配、分析功能。
         </div>
       )}
 
       {mode === 'reimbursement' && (
-        <div className="sidebar__list" style={{ padding: '16px' }}>
-          <div style={{ color: '#64748b', fontSize: 12, lineHeight: 1.6 }}>
-            智能报销工作台。
-            <br />
-            <br />
-            返回智能助手，用自然语言「我要报销出差费用」即可启动 AI 引导式报销。
-          </div>
+        <div className="sidebar__hint">
+          智能报销工作台。
+          <br />
+          <br />
+          返回智能助手，用自然语言「我要报销出差费用」即可启动 AI 引导式报销。
         </div>
       )}
     </div>
