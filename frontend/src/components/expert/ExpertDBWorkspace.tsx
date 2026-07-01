@@ -21,12 +21,12 @@ const ExpertDBWorkspace: React.FC<Props> = ({ onBack }) => {
   const [viewMode, setViewMode] = useState<ExpertViewMode>('graph');
   const [showEntryModal, setShowEntryModal] = useState(false);
   const [showCharts, setShowCharts] = useState(false);
-  const [highlightedNodeIds, setHighlightedNodeIds] = useState<Set<string>>(new Set());
+  const [highlightedNodeIds] = useState<Set<string>>(new Set());
   const [rightPaneWidth, setRightPaneWidth] = useState(450);
   const [isResizing, setIsResizing] = useState(false);
   const isResizingRef = useRef(false);
 
-  const startResizing = useCallback((e: React.MouseEvent) => {
+  const startResizing = useCallback((_e: React.MouseEvent) => {
     isResizingRef.current = true;
     setIsResizing(true);
     document.body.style.cursor = 'col-resize';

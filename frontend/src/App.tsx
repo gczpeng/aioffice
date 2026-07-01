@@ -1,6 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { flushSync } from 'react-dom';
-import axios, { AxiosRequestConfig } from 'axios';
 import { Upload, FileText, ChevronLeft, Loader2, X, Users, Receipt, Sparkles, Database } from 'lucide-react';
 import './App.css';
 import ReviewWorkspace from './components/ReviewWorkspace';
@@ -10,6 +9,8 @@ import ReimbursementWorkspace from './components/reimbursement/ReimbursementWork
 import PolicyAtlasPage from './components/policy-atlas/PolicyAtlasPage';
 import AssistantHome from './components/assistant/AssistantHome';
 import { useSessions } from './hooks/useSessions';
+import { http } from './app/http';
+import { toast } from './app/toast';
 import type { AppMode } from './types/expert';
 import type { AssistantMessage, AssistantScenario } from './types/assistant';
 import type { ReimbursementScenarioType } from './types/reimbursement';
@@ -74,8 +75,6 @@ function App() {
     setInitialScenarioType(null);
   }, [activeSession.id]);
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || `http://${window.location.hostname}:8000`;
-
   // ── assistant 消息辅助 ──
   const appendMessage = (
     role: AssistantMessage['role'],
@@ -139,13 +138,13 @@ function App() {
     formData.append('file', file);
 
     try {
-      const response = await axios.post(`${API_BASE_URL}/api/upload`, formData, {
+      const response = await http.post('/api/upload', formData, {
         onUploadProgress: (e) => {
           if (e.total) {
             setUploadProgress(Math.round((e.loaded / e.total) * 100));
           }
-        }
-      } as AxiosRequestConfig);
+        },
+      });
 
       const title = type === 'main'
         ? response.data.filename.replace(/\.docx$/i, '')
@@ -168,7 +167,7 @@ function App() {
       updateSession(patch);
     } catch (error) {
       console.error('Upload failed', error);
-      alert('文件上传失败，请确保后端服务已启动');
+      toast.error('文件上传失败，请确保后端服务已启动');
     } finally {
       setIsUploading(false);
       setUploadingType(null);
@@ -184,7 +183,7 @@ function App() {
 
   const startReview = () => {
     if (!activeSession.mainFile || !activeSession.prompt) {
-      alert("请先上传文档并输入审查要求");
+      toast.warning("请先上传文档并输入审查要求");
       return;
     }
     updateSession({ status: 'reviewing', reviewResult: null });

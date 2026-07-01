@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, Upload, Loader2 } from 'lucide-react';
 import type { ExtractedProfile, PersonProperties } from '../../types/expert';
+import { API_BASE_URL } from '../../app/http';
+import { streamSSE } from '../../app/sse';
+import { toast } from '../../app/toast';
 
 interface Props {
   onClose: () => void;
@@ -10,8 +13,6 @@ interface Props {
 }
 
 type EntryMode = 'manual' | 'ai' | 'import';
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || `http://${window.location.hostname}:8000`;
 
 const PERSON_FIELDS: { key: keyof PersonProperties; label: string }[] = [
   { key: 'name', label: '姓名' },
@@ -76,7 +77,7 @@ const ExpertEntryModal: React.FC<Props> = ({ onClose, onCreateNode, onCreateEdge
 
       onClose();
     } catch (e) {
-      alert('保存失败: ' + (e as Error).message);
+      toast.error('保存失败: ' + (e as Error).message);
     } finally {
       setSaving(false);
     }
@@ -90,41 +91,21 @@ const ExpertEntryModal: React.FC<Props> = ({ onClose, onCreateNode, onCreateEdge
     setAiText('');
     setExtracted(null);
 
+    let collected = '';
     try {
       const formData = new FormData();
       formData.append('file', file);
-      const res = await fetch(`${API_BASE}/api/expert/ai/extract`, {
+      await streamSSE({
+        url: `${API_BASE_URL}/api/expert/ai/extract`,
         method: 'POST',
         body: formData,
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.detail || 'Request failed');
-      }
-
-      const reader = res.body!.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      let collected = '';
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
-
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            try {
-              const data = JSON.parse(line.slice(6));
-              if (data.content) collected += data.content;
-              if (data.data) setExtracted(data.data);
-            } catch {}
+        onEvent: (_event, data) => {
+          if (data && typeof data === 'object') {
+            if (data.content) collected += data.content;
+            if (data.data) setExtracted(data.data);
           }
-        }
-      }
+        },
+      });
 
       // Try parse from collected text if no structured data
       if (!extractedRef.current && collected) {
@@ -138,7 +119,7 @@ const ExpertEntryModal: React.FC<Props> = ({ onClose, onCreateNode, onCreateEdge
         }
       }
     } catch (e) {
-      alert('提取失败: ' + (e as Error).message);
+      toast.error('提取失败: ' + (e as Error).message);
     } finally {
       setUploading(false);
     }
@@ -184,7 +165,7 @@ const ExpertEntryModal: React.FC<Props> = ({ onClose, onCreateNode, onCreateEdge
 
       onClose();
     } catch (e) {
-      alert('保存失败: ' + (e as Error).message);
+      toast.error('保存失败: ' + (e as Error).message);
     } finally {
       setSaving(false);
     }
@@ -198,7 +179,7 @@ const ExpertEntryModal: React.FC<Props> = ({ onClose, onCreateNode, onCreateEdge
       const result = await onImport(file);
       setImportResult(result);
     } catch (e) {
-      alert('导入失败: ' + (e as Error).message);
+      toast.error('导入失败: ' + (e as Error).message);
     } finally {
       setSaving(false);
     }

@@ -7,7 +7,7 @@ load_dotenv()
 
 import asyncio
 from cachetools import TTLCache
-from flask import Flask, request, jsonify, Response, stream_with_context
+from flask import Flask, request, jsonify, Response, stream_with_context, g
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
 from app.helpers import make_sse_response
@@ -19,6 +19,9 @@ from app.modules.reimbursement import db as reimbursement_db
 from app.routers.reimbursement import reimbursement_bp
 from app.routers.scenario import scenario_bp
 from app.routers.policy_atlas import policy_atlas_bp
+from app.routers.tasks import tasks_bp
+from app.routers.agent import agent_bp
+from app.core import task_store
 from app.modules.policy_atlas import db as policy_atlas_db
 from app.modules.policy_atlas import seed as policy_atlas_seed
 
@@ -29,9 +32,13 @@ reimbursement_db.init_db()
 app.register_blueprint(reimbursement_bp)
 app.register_blueprint(scenario_bp)
 app.register_blueprint(policy_atlas_bp)
+app.register_blueprint(tasks_bp)
+app.register_blueprint(agent_bp)
 # 制度全景：初始化表 + 首次自动种子国企示例数据
 policy_atlas_db.init_db()
 policy_atlas_seed.seed_all(force=False)
+# 任务系统：初始化平台级任务表
+task_store.init_db()
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # S2: 16MB upload limit
 
 # S4: CORS — allow configured origins, default to permissive for dev
@@ -40,6 +47,14 @@ if _allowed:
     CORS(app, origins=[o.strip() for o in _allowed.split(",")])
 else:
     CORS(app)
+
+
+@app.before_request
+def _attach_request_id():
+    """为每个请求生成/透传 request_id，供统一响应信封与日志关联。"""
+    rid = request.headers.get("X-Request-ID") or f"req_{uuid.uuid4().hex[:12]}"
+    g.request_id = rid
+
 
 UPLOAD_DIR = os.getenv("UPLOAD_DIR", "uploads")
 if not os.path.exists(UPLOAD_DIR):

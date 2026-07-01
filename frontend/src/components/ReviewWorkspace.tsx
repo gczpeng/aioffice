@@ -1,6 +1,8 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { ReviewItem } from '../types';
 import { AlertTriangle, AlertCircle, Info, ChevronDown, ChevronRight, ArrowUpDown, FileText } from 'lucide-react';
+import { API_BASE_URL } from '../app/http';
+import { streamSSE } from '../app/sse';
 
 interface Props {
   mainFile: { id: string; name: string; paragraphs: { id: string; text: string; type: string }[]; html?: string };
@@ -49,10 +51,9 @@ const ReviewWorkspace: React.FC<Props> = ({ mainFile, standardFileId, prompt, on
   const itemsListRef = useRef<HTMLDivElement>(null);
   const itemsEndRef = useRef<HTMLDivElement>(null);
   const thoughtsContentRef = useRef<HTMLDivElement>(null);
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || `http://${window.location.hostname}:8000`;
 
   // Resizing
-  const startResizing = useCallback((e: React.MouseEvent) => {
+  const startResizing = useCallback((_e: React.MouseEvent) => {
     isResizingRef.current = true;
     setIsResizing(true);
     document.body.style.cursor = 'col-resize';
@@ -153,86 +154,50 @@ const ReviewWorkspace: React.FC<Props> = ({ mainFile, standardFileId, prompt, on
       formData.append('prompt', prompt);
       if (standardFileId) formData.append('standard_file_id', standardFileId);
 
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/review`, {
-          method: 'POST',
-          body: formData,
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }));
-          throw new Error(errorData.detail || `Server returned ${response.status}`);
-        }
-
-        const reader = response.body?.getReader();
-        if (!reader) throw new Error('Response body is not readable');
-
-        const decoder = new TextDecoder();
-        let buffer = '';
-        let currentEventType = '';
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() || '';
-
-          for (const line of lines) {
-            const trimmed = line.trim();
-
-            if (trimmed.startsWith('event: ')) {
-              currentEventType = trimmed.slice(7).trim();
-            } else if (trimmed.startsWith('data: ')) {
-              const dataStr = trimmed.slice(6);
-              setDebugOutput(prev => prev + `[${currentEventType}] ${dataStr}\n`);
-
-              try {
-                const data = JSON.parse(dataStr);
-
-                if (currentEventType === 'thought') {
-                  setIsThinking(true);
-                  setThoughts(prev => prev + (data.content || ''));
-                } else if (currentEventType === 'item') {
-                  setIsThinking(false);
-                  if (data.item) {
-                    const itemId = `${data.item.id}-${Date.now()}`;
-                    setItems(prev => [...prev, data.item]);
-                    setNewItemIds(prev => new Set(prev).add(itemId));
-                    setTimeout(() => {
-                      setNewItemIds(prev => { const s = new Set(prev); s.delete(itemId); return s; });
-                    }, 500);
-                  }
-                } else if (currentEventType === 'done') {
-                  setIsComplete(true);
-                  setIsThinking(false);
-                  onComplete();
-                  setTimeout(() => {
-                    setItems(currentItems => {
-                      setThoughts(currentThoughts => {
-                        onReviewCompleteRef.current?.({ items: currentItems, thoughts: currentThoughts });
-                        return currentThoughts;
-                      });
-                      return currentItems;
-                    });
-                  }, 0);
-                } else if (currentEventType === 'raw_text') {
-                  setDebugOutput(prev => prev + (data.content || ''));
-                }
-              } catch {
-                // Ignore parse errors for individual events
-              }
+      // streamSSE 内部已统一处理 abort 与业务错误（onError 回调），不会 reject，无需外层 try。
+      await streamSSE({
+        url: `${API_BASE_URL}/api/review`,
+        method: 'POST',
+        body: formData,
+        signal: controller.signal,
+        onEvent: (event, data, raw) => {
+          setDebugOutput(prev => prev + `[${event}] ${raw}\n`);
+          if (event === 'thought') {
+            setIsThinking(true);
+            setThoughts(prev => prev + (data.content || ''));
+          } else if (event === 'item') {
+            setIsThinking(false);
+            if (data.item) {
+              const itemId = `${data.item.id}-${Date.now()}`;
+              setItems(prev => [...prev, data.item]);
+              setNewItemIds(prev => new Set(prev).add(itemId));
+              setTimeout(() => {
+                setNewItemIds(prev => { const s = new Set(prev); s.delete(itemId); return s; });
+              }, 500);
             }
+          } else if (event === 'done') {
+            setIsComplete(true);
+            setIsThinking(false);
+            onComplete();
+            setTimeout(() => {
+              setItems(currentItems => {
+                setThoughts(currentThoughts => {
+                  onReviewCompleteRef.current?.({ items: currentItems, thoughts: currentThoughts });
+                  return currentThoughts;
+                });
+                return currentItems;
+              });
+            }, 0);
+          } else if (event === 'raw_text') {
+            setDebugOutput(prev => prev + (data.content || ''));
           }
-        }
-      } catch (err: any) {
-        if (err.name === 'AbortError') return;
-        console.error('Streaming failed:', err);
-        setError(err.message || '审查请求失败');
-        onReviewErrorRef.current?.(err.message || '审查请求失败');
-      }
+        },
+        onError: (err) => {
+          console.error('Streaming failed:', err);
+          setError(err.message || '审查请求失败');
+          onReviewErrorRef.current?.(err.message || '审查请求失败');
+        },
+      });
     };
 
     startReviewStream();

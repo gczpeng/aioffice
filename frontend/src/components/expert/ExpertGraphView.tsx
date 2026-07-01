@@ -16,6 +16,9 @@ interface FGNode {
   label: string;
   type: NodeType;
   val: number;
+  // react-force-graph-2d 的 force 引擎在运行时注入坐标（库类型未含），声明为可选以通过 tsc。
+  x?: number;
+  y?: number;
 }
 
 interface FGLink {

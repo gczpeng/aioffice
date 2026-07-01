@@ -117,9 +117,12 @@ class LLMClient:
                             continue
                         data_str = line[6:]
                         if data_str == "[DONE]":
-                            # Flush any pending tool call
+                            # Flush any pending tool calls — yield each individually,
+                            # consistent with the finish_reason == "tool_calls" path below
+                            # (so consumers always get a single {id, name, arguments} dict).
                             if current_tool_call:
-                                yield LLMEvent("tool_call", data=current_tool_call)
+                                for _idx in sorted(current_tool_call.keys()):
+                                    yield LLMEvent("tool_call", data=current_tool_call[_idx])
                                 current_tool_call = {}
                             yield LLMEvent("done")
                             return

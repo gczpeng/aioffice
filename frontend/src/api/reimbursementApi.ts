@@ -1,9 +1,9 @@
 /**
- * 智能报销 API 封装 —— axios + 统一解包 {code, message, data}。
+ * 智能报销 API 封装 —— 复用 app/http 统一客户端（自动解包 {code, message, data}）。
  * 文件上传使用 FormData；下载只返回 URL（由调用方触发下载）。
  * 仅封装网络与解包，不含任何 UI 逻辑。
  */
-import axios from 'axios';
+import { http, API_BASE_URL } from '../app/http';
 import type {
   ReimbursementScenarioType,
   Template,
@@ -16,27 +16,6 @@ import type {
   UserProfile,
   ReimbursementTask,
 } from '../types/reimbursement';
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || `http://${window.location.hostname}:8000`;
-
-const http = axios.create({ baseURL: API_BASE_URL });
-
-/** 统一解包：后端信封 code===0 视为成功，取 data；否则抛 Error(message)。 */
-http.interceptors.response.use(
-  (resp) => {
-    const body = resp.data;
-    if (body && typeof body === 'object' && 'code' in body) {
-      if (body.code === 0) return { ...resp, data: body.data };
-      throw new Error(body.message || `接口返回错误码 ${body.code}`);
-    }
-    return resp;
-  },
-  (error) => {
-    const msg = error?.response?.data?.message || error?.message || '请求失败';
-    return Promise.reject(new Error(typeof msg === 'string' ? msg : '请求失败'));
-  },
-);
 
 export async function detectScenario(message: string): Promise<ScenarioDetectResult> {
   const { data } = await http.post('/api/scenario/detect', { message });

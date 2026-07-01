@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { X, Trash2, Save } from 'lucide-react';
-import type { GraphNode, GraphEdge, ExpertGraph, EdgeType } from '../../types/expert';
-import { NODE_COLORS, NODE_LABELS, PERSON_FIELD_LABELS, EDGE_COLORS } from '../../types/expert';
+import type { GraphNode, GraphEdge, ExpertGraph } from '../../types/expert';
+import { NODE_COLORS, NODE_LABELS, PERSON_FIELD_LABELS } from '../../types/expert';
 
 interface Props {
   node: GraphNode;

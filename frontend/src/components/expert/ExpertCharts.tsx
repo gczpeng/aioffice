@@ -35,7 +35,7 @@ const ExpertCharts: React.FC<Props> = ({ stats }) => {
         <h4>节点分布</h4>
         <ResponsiveContainer width="100%" height={200}>
           <PieChart>
-            <Pie data={pieData} cx="50%" cy="50%" outerRadius={70} dataKey="value" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={false}>
+            <Pie data={pieData} cx="50%" cy="50%" outerRadius={70} dataKey="value" label={({ name, percent }) => `${name} ${((percent ?? 0) * 100).toFixed(0)}%`} labelLine={false}>
               {pieData.map((_, index) => (
                 <Cell key={index} fill={COLORS[index % COLORS.length]} />
               ))}

@@ -18,7 +18,7 @@ const ACTION_BUTTONS: { action: AIAction; label: string; icon: React.ReactNode }
   { action: 'analyze', label: '分析', icon: <BarChart3 size={12} /> },
 ];
 
-const ExpertAIPanel: React.FC<Props> = ({ messages, isStreaming, sendMessage, stopStreaming, clearMessages }) => {
+const ExpertAIPanel: React.FC<Props> = ({ messages, isStreaming, sendMessage, stopStreaming }) => {
   const [input, setInput] = useState('');
   const [activeAction, setActiveAction] = useState<AIAction>('chat');
   const messagesEndRef = useRef<HTMLDivElement>(null);

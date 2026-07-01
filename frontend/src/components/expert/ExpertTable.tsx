@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
-import type { ExpertGraph, NodeType, GraphNode } from '../../types/expert';
-import { NODE_COLORS, NODE_LABELS, PERSON_FIELD_LABELS } from '../../types/expert';
+import type { ExpertGraph, NodeType } from '../../types/expert';
+import { NODE_COLORS, NODE_LABELS } from '../../types/expert';
 
 interface Props {
   graph: ExpertGraph;

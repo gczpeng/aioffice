@@ -1,0 +1,78 @@
+/**
+ * app/toaster.css — Toast 容器样式
+ * 仅引用 theme.css semantic token，无硬编码色值/字号/圆角。
+ */
+.toaster {
+  position: fixed;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+  max-width: min(380px, calc(100vw - var(--space-8)));
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-text-muted);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-3);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text-primary);
+  animation: md-slide-up var(--dur-short-3) var(--ease-emphasized-decel);
+  cursor: default;
+}
+
+.toast__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.toast__msg {
+  flex: 1;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.toast__close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: -2px -4px 0 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-xs);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background-color var(--dur-short-2) var(--ease-standard);
+}
+.toast__close:hover {
+  background: var(--state-layer-hover);
+  color: var(--color-text-secondary);
+}
+
+/* 状态色：左边框 + 图标色 */
+.toast--success { border-left-color: var(--color-success); }
+.toast--success .toast__icon { color: var(--color-success); }
+
+.toast--error { border-left-color: var(--color-danger); }
+.toast--error .toast__icon { color: var(--color-danger); }
+
+.toast--warning { border-left-color: var(--color-warning); }
+.toast--warning .toast__icon { color: var(--color-warning); }
+
+.toast--info { border-left-color: var(--color-info); }
+.toast--info .toast__icon { color: var(--color-info); }
